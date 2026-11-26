@@ -1,0 +1,2641 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KraTIOr OS v3.0 Ultimate</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent: #38bdf8;
+      --accent-rgb: 56, 189, 248;
+      --glass-bg: rgba(13, 20, 36, 0.84);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    body.light-theme {
+      --glass-bg: rgba(248, 250, 252, 0.86);
+      --glass-border: rgba(15, 23, 42, 0.14);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+    }
+
+    * {
+      font-family: 'Inter', sans-serif;
+      box-sizing: border-box;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #030712;
+      color: var(--text-main);
+      user-select: none;
+    }
+
+    /* Dynamické tapety */
+    .wp-nebula {
+      background: radial-gradient(circle at 18% 25%, #1e1b4b 0%, transparent 48%),
+                  radial-gradient(circle at 82% 75%, #0f766e 0%, transparent 48%),
+                  radial-gradient(circle at 50% 45%, #312e81 0%, transparent 60%),
+                  linear-gradient(135deg, #030712 0%, #090d16 50%, #06131f 100%);
+      background-size: 140% 140%;
+      animation: wpShift 18s ease-in-out infinite alternate;
+    }
+    .wp-cyber {
+      background: radial-gradient(circle at 80% 20%, #701a75 0%, transparent 45%),
+                  radial-gradient(circle at 20% 80%, #0369a1 0%, transparent 50%),
+                  linear-gradient(160deg, #090314 0%, #0f172a 100%);
+    }
+    .wp-emerald {
+      background: radial-gradient(circle at 25% 20%, #065f46 0%, transparent 50%),
+                  radial-gradient(circle at 75% 80%, #1e3a8a 0%, transparent 50%),
+                  linear-gradient(135deg, #021410 0%, #071921 100%);
+    }
+    .wp-sunset {
+      background: radial-gradient(circle at 70% 25%, #9a3412 0%, transparent 48%),
+                  radial-gradient(circle at 25% 75%, #4c1d95 0%, transparent 55%),
+                  linear-gradient(135deg, #140714 0%, #1c1024 100%);
+    }
+    .wp-daylight {
+      background: radial-gradient(circle at 20% 20%, #bae6fd 0%, transparent 55%),
+                  radial-gradient(circle at 80% 80%, #ddd6fe 0%, transparent 55%),
+                  linear-gradient(135deg, #e0f2fe 0%, #f1f5f9 50%, #ede9fe 100%);
+    }
+    .wp-particles {
+      background: linear-gradient(135deg, #020617 0%, #0b1120 100%);
+    }
+
+    @keyframes wpShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 50% 0%; }
+    }
+
+    @keyframes logoPulse {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 18px rgba(var(--accent-rgb), 0.55)); }
+      50% { transform: scale(1.06); filter: drop-shadow(0 0 36px rgba(129, 140, 248, 0.85)); }
+    }
+    .boot-logo-anim { animation: logoPulse 2.3s infinite ease-in-out; }
+
+    /* Skleněný povrch oken a panelů */
+    .os-glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--glass-border);
+    }
+
+    .os-window {
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 25px 55px -12px rgba(0, 0, 0, 0.78);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+    .os-window.minimized {
+      opacity: 0;
+      transform: scale(0.92) translateY(35px);
+      pointer-events: none;
+    }
+    .os-window.maximized {
+      top: 0 !important;
+      left: 0 !important;
+      width: 100vw !important;
+      height: calc(100vh - 56px) !important;
+      border-radius: 0 !important;
+    }
+    .os-window.snapped-left {
+      top: 0 !important;
+      left: 0 !important;
+      width: 50vw !important;
+      height: calc(100vh - 56px) !important;
+      border-radius: 0 16px 16px 0 !important;
+    }
+    .os-window.snapped-right {
+      top: 0 !important;
+      left: 50vw !important;
+      width: 50vw !important;
+      height: calc(100vh - 56px) !important;
+      border-radius: 16px 0 0 16px !important;
+    }
+
+    /* Resize úchyty oken */
+    .resize-handle-r { position: absolute; top: 0; right: 0; width: 6px; height: 100%; cursor: ew-resize; z-index: 30; }
+    .resize-handle-b { position: absolute; bottom: 0; left: 0; width: 100%; height: 6px; cursor: ns-resize; z-index: 30; }
+    .resize-handle-br { position: absolute; bottom: 0; right: 0; width: 14px; height: 14px; cursor: nwse-resize; z-index: 40; }
+
+    /* Start menu animace */
+    .start-menu-panel {
+      transform-origin: bottom right;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .panel-hidden {
+      opacity: 0;
+      transform: scale(0.93) translateY(14px);
+      pointer-events: none;
+    }
+
+    /* Custom scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.45); }
+
+    /* Matrix efekt v terminálu */
+    .selectable-text { user-select: text; }
+  </style>
+</head>
+<body>
+
+  <!-- FILTR JASU A NOČNÍHO SVĚTLA (SYSTÉMOVÉ PŘEKRYVY) -->
+  <div id="brightness-overlay" class="pointer-events-none fixed inset-0 z-[9990] bg-black opacity-0 transition-opacity duration-200"></div>
+  <div id="nightlight-overlay" class="pointer-events-none fixed inset-0 z-[9991] bg-amber-500/20 mix-blend-multiply opacity-0 transition-opacity duration-300"></div>
+
+  <!-- INDIKÁTOR PŘICHYTÁVÁNÍ OKEN (WINDOW SNAP PREVIEW) -->
+  <div id="snap-preview" class="pointer-events-none fixed z-[4500] rounded-2xl border-2 border-sky-400/70 bg-sky-400/15 backdrop-blur-sm hidden transition-all duration-150"></div>
+
+  <!-- ==================== 1. BOOTOVACÍ OBRAZOVKA KRA-TI-OR ==================== -->
+  <div id="boot-screen" class="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-[#030712] text-white transition-opacity duration-700">
+    <div class="absolute inset-0 opacity-15" style="background-image: radial-gradient(#38bdf8 1px, transparent 1px); background-size: 30px 30px;"></div>
+
+    <div class="relative z-10 flex flex-col items-center px-6 max-w-lg w-full text-center">
+      <!-- Futuristické SVG Logo KraTIOr -->
+      <div class="boot-logo-anim mb-6">
+        <svg width="114" height="114" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="kBootG1" x1="10" y1="10" x2="110" y2="110" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#38BDF8" />
+              <stop offset="50%" stop-color="#818CF8" />
+              <stop offset="100%" stop-color="#2DD4BF" />
+            </linearGradient>
+          </defs>
+          <polygon points="60,6 108,33 108,87 60,114 12,87 12,33" fill="rgba(15, 23, 42, 0.9)" stroke="url(#kBootG1)" stroke-width="4.5" stroke-linejoin="round"/>
+          <polygon points="60,17 98,39 98,81 60,103 22,81 22,39" stroke="url(#kBootG1)" stroke-width="1.5" stroke-opacity="0.45" stroke-dasharray="6 4"/>
+          <path d="M43 36V84" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+          <path d="M78 36L51 60L79 84" stroke="url(#kBootG1)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="82" cy="60" r="4.5" fill="#2DD4BF"/>
+        </svg>
+      </div>
+
+      <h1 class="text-4xl sm:text-5xl font-black tracking-wider bg-gradient-to-r from-sky-400 via-indigo-300 to-teal-300 bg-clip-text text-transparent mb-1">
+        KraTIOr
+      </h1>
+      <p class="text-[11px] uppercase tracking-[0.35em] text-slate-400 mb-7">Operační Systém v3.0 Ultimate</p>
+
+      <!-- BIOS / Kernel boot log -->
+      <div id="bios-log" class="w-full h-24 overflow-hidden text-left font-mono-code text-[11px] text-emerald-400/90 bg-slate-950/90 border border-slate-800 rounded-xl p-3 mb-5 leading-relaxed"></div>
+
+      <!-- Progress bar -->
+      <div class="w-full h-2 bg-slate-800/90 rounded-full overflow-hidden border border-slate-700/60 p-0.5 mb-3">
+        <div id="boot-progress-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-sky-400 via-indigo-400 to-teal-400 transition-all duration-200"></div>
+      </div>
+
+      <div class="flex items-center justify-between w-full text-xs text-slate-400">
+        <span id="boot-status-text">Inicializace jádra KraTIOr...</span>
+        <button onclick="toggleMuteBoot()" id="boot-mute-btn" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 transition">
+          🔊 Zvuk zapnut
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. ZAMYKACÍ OBRAZOVKA (LOCK SCREEN) ==================== -->
+  <div id="lock-screen" class="fixed inset-0 z-[9500] hidden flex-col items-center justify-between py-14 px-6 bg-slate-950/85 backdrop-blur-2xl text-white transition-all duration-500">
+    <div class="text-center mt-6">
+      <div id="lock-time" class="text-6xl sm:text-8xl font-extrabold tracking-tight mb-2">12:00</div>
+      <div id="lock-date" class="text-base sm:text-xl text-sky-300 font-medium">Čtvrtek, 26. listopadu 2026</div>
+    </div>
+
+    <div class="flex flex-col items-center bg-white/5 border border-white/15 backdrop-blur-xl p-7 rounded-3xl w-full max-w-sm shadow-2xl">
+      <div class="w-20 h-20 rounded-full bg-gradient-to-tr from-sky-500 via-indigo-500 to-teal-400 flex items-center justify-center text-3xl font-black mb-3 shadow-lg">
+        K
+      </div>
+      <div class="text-lg font-bold mb-1">Uživatel KraTIOr</div>
+      <div class="text-xs text-slate-400 mb-5">KraTIOr OS • Zabezpečená relace</div>
+      <div class="w-full flex gap-2">
+        <input id="lock-password" type="password" placeholder="Heslo (nebo nechte prázdné)" onkeydown="if(event.key==='Enter') unlockOS()"
+          class="flex-1 bg-slate-900/90 border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-sky-400" />
+        <button onclick="unlockOS()" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition">
+          Odemknout
+        </button>
+      </div>
+    </div>
+
+    <div class="text-xs text-slate-400">Stiskněte Enter nebo klikněte na Odemknout</div>
+  </div>
+
+  <!-- ==================== 3. REŽIM SPÁNKU (SLEEP MODE) ==================== -->
+  <div id="sleep-screen" onclick="wakeFromSleep()" class="fixed inset-0 z-[9800] hidden flex-col items-center justify-center bg-black text-slate-500 cursor-pointer">
+    <div class="animate-pulse text-center">
+      <div class="text-2xl font-bold text-slate-600 mb-2">KraTIOr OS spí</div>
+      <div class="text-xs text-slate-700">Klikněte kamkoliv nebo stiskněte klávesu pro probuzení</div>
+    </div>
+  </div>
+
+  <!-- ==================== 4. HLAVNÍ PRACOVNÍ PLOCHA (DESKTOP) ==================== -->
+  <main id="desktop" oncontextmenu="openDesktopContextMenu(event)" class="relative w-full h-[calc(100vh-56px)] wp-nebula overflow-hidden transition-colors duration-300">
+    
+    <!-- Plátno pro živou animovanou tapetu částic -->
+    <canvas id="wallpaper-canvas" class="pointer-events-none absolute inset-0 w-full h-full hidden"></canvas>
+
+    <!-- Vodoznak KraTIOr na pozadí -->
+    <div class="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.035]">
+      <span class="text-7xl sm:text-9xl font-black tracking-widest">KraTIOr</span>
+    </div>
+
+    <!-- Ikony na ploše (přetahovatelné + ukládané) -->
+    <div id="desktop-icons" class="relative z-10 w-full h-full"></div>
+
+    <!-- Plovoucí Widgety na ploše (vpravo nahoře) -->
+    <div id="desktop-widgets" class="absolute top-4 right-4 z-10 flex flex-col gap-3 w-64 pointer-events-auto">
+      <!-- Widget: Hodiny & Počasí -->
+      <div id="widget-clock-weather" class="os-glass rounded-2xl p-3.5 shadow-lg">
+        <div class="flex items-center justify-between">
+          <div>
+            <div id="w-time" class="text-2xl font-extrabold tracking-tight">12:00</div>
+            <div id="w-date" class="text-[11px] opacity-75">26. 11. 2026</div>
+          </div>
+          <div class="text-right">
+            <div class="text-lg font-bold text-sky-400">14°C</div>
+            <div class="text-[11px] opacity-75">Praha • Polojasno</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Widget: Systémový monitor (CPU / RAM) -->
+      <div id="widget-sysmon" class="os-glass rounded-2xl p-3.5 shadow-lg">
+        <div class="flex items-center justify-between text-[11px] font-semibold mb-2 opacity-80">
+          <span>VÝKON KRA-TI-OR</span>
+          <span id="w-cpu-val" class="text-sky-400">18% CPU</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-700/50 rounded-full overflow-hidden mb-2">
+          <div id="w-cpu-bar" class="h-full bg-sky-400 transition-all duration-500" style="width: 18%"></div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] opacity-75">
+          <span>RAM: <b id="w-ram-val">4.2 / 16 GB</b></span>
+          <span class="text-emerald-400">● Stabilní</span>
+        </div>
+      </div>
+
+      <!-- Widget: Rychlá poznámka -->
+      <div id="widget-note" class="os-glass rounded-2xl p-3 shadow-lg">
+        <div class="flex items-center justify-between text-[11px] font-semibold mb-1.5 opacity-80">
+          <span>📌 RYCHLÁ POZNÁMKA</span>
+          <button onclick="openApp('notepad')" class="text-sky-400 hover:underline">Otevřít</button>
+        </div>
+        <textarea id="desktop-quick-note" oninput="localStorage.setItem('kratior_quick_note', this.value)" rows="2" placeholder="Zapište si rychlou myšlenku..."
+          class="w-full bg-black/20 border border-white/10 rounded-xl p-2 text-xs focus:outline-none focus:border-sky-400 resize-none selectable-text"></textarea>
+      </div>
+    </div>
+
+    <!-- Kontejner pro všechna otevřená okna -->
+    <div id="windows-container" class="absolute inset-0 pointer-events-none z-20"></div>
+
+    <!-- Kontejner pro Toast oznámení -->
+    <div id="toast-container" class="fixed bottom-16 left-4 z-[8500] flex flex-col gap-2 pointer-events-none"></div>
+
+  </main>
+
+  <!-- ==================== 5. KONTEXTOVÉ MENU NA PLOŠE (PRAVÝ KLIK) ==================== -->
+  <div id="context-menu" class="os-glass fixed z-[8000] hidden w-56 rounded-2xl p-1.5 shadow-2xl text-xs font-medium">
+    <button onclick="ctxCreateFolder()" class="w-full text-left px-3 py-2 rounded-xl hover:bg-sky-500/20 flex items-center gap-2.5 transition">
+      <span>📁</span> Nová složka na ploše
+    </button>
+    <button onclick="ctxCreateFile()" class="w-full text-left px-3 py-2 rounded-xl hover:bg-sky-500/20 flex items-center gap-2.5 transition">
+      <span>📄</span> Nový textový soubor
+    </button>
+    <div class="my-1 border-t border-white/10"></div>
+    <button onclick="cycleWallpaper()" class="w-full text-left px-3 py-2 rounded-xl hover:bg-sky-500/20 flex items-center gap-2.5 transition">
+      <span>🖼️</span> Změnit tapetu plochy
+    </button>
+    <button onclick="arrangeDesktopIcons()" class="w-full text-left px-3 py-2 rounded-xl hover:bg-sky-500/20 flex items-center gap-2.5 transition">
+      <span>📐</span> Seřadit ikony do mřížky
+    </button>
+    <button onclick="toggleWidgetsVisibility()" class="w-full text-left px-3 py-2 rounded-xl hover:bg-sky-500/20 flex items-center gap-2.5 transition">
+      <span>🧩</span> Zobrazit / Skrýt widgety
+    </button>
+    <div class="my-1 border-t border-white/10"></div>
+    <button onclick="openApp('settings')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-sky-500/20 flex items-center gap-2.5 transition">
+      <span>⚙️</span> Nastavení systému
+    </button>
+  </div>
+
+  <!-- ==================== 6. GLOBÁLNÍ VYHLEDÁVÁNÍ (SPOTLIGHT / CTRL+K) ==================== -->
+  <div id="spotlight-modal" class="fixed inset-0 z-[8800] hidden items-start justify-center pt-20 px-4 bg-black/50 backdrop-blur-sm" onclick="if(event.target===this) toggleSpotlight(false)">
+    <div class="os-glass w-full max-w-xl rounded-3xl p-4 shadow-2xl border border-sky-400/30">
+      <div class="flex items-center gap-3 pb-3 border-b border-white/10">
+        <svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input id="spotlight-input" type="text" placeholder="Hledat aplikace, soubory nebo příkazy v KraTIOr OS..." oninput="renderSpotlightResults(this.value)"
+          class="flex-1 bg-transparent text-sm sm:text-base focus:outline-none selectable-text" />
+        <span class="text-[10px] px-2 py-0.5 rounded bg-white/10 opacity-70">ESC</span>
+      </div>
+      <div id="spotlight-results" class="max-h-80 overflow-y-auto mt-3 space-y-1"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 7. PŘEPÍNAČ ÚLOH (ALT+TAB / TASK VIEW) ==================== -->
+  <div id="taskview-modal" class="fixed inset-0 z-[8700] hidden flex-col items-center justify-center p-6 bg-slate-950/75 backdrop-blur-xl" onclick="if(event.target===this) toggleTaskView(false)">
+    <div class="text-lg font-bold mb-4 text-sky-300">Přehled otevřených oken a ploch</div>
+    <div id="taskview-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 max-w-4xl w-full"></div>
+  </div>
+
+  <!-- ==================== 8. RYCHLÉ NASTAVENÍ (QUICK SETTINGS PANEL) ==================== -->
+  <div id="quick-settings-panel" class="os-glass panel-hidden fixed bottom-16 right-16 z-[7500] w-80 rounded-3xl p-4 shadow-2xl">
+    <div class="text-xs font-bold uppercase tracking-wider opacity-70 mb-3">Rychlé nastavení</div>
+    <div class="grid grid-cols-3 gap-2 mb-4">
+      <button id="qs-wifi" onclick="toggleQuickSetting('wifi')" class="p-2.5 rounded-2xl bg-sky-500 text-slate-950 font-semibold text-xs flex flex-col items-center gap-1 transition">
+        <span>📶</span><span>Wi-Fi</span>
+      </button>
+      <button id="qs-bt" onclick="toggleQuickSetting('bt')" class="p-2.5 rounded-2xl bg-sky-500 text-slate-950 font-semibold text-xs flex flex-col items-center gap-1 transition">
+        <span>ᛒ</span><span>Bluetooth</span>
+      </button>
+      <button id="qs-night" onclick="toggleQuickSetting('night')" class="p-2.5 rounded-2xl bg-white/10 font-semibold text-xs flex flex-col items-center gap-1 transition">
+        <span>🌙</span><span>Noční sv.</span>
+      </button>
+      <button id="qs-theme" onclick="toggleLightDarkTheme()" class="p-2.5 rounded-2xl bg-white/10 font-semibold text-xs flex flex-col items-center gap-1 transition">
+        <span>🌓</span><span>Motiv</span>
+      </button>
+      <button id="qs-battery" onclick="togglePowerSaver()" class="p-2.5 rounded-2xl bg-white/10 font-semibold text-xs flex flex-col items-center gap-1 transition">
+        <span>🔋</span><span>Úsporný</span>
+      </button>
+      <button onclick="openApp('settings'); toggleQuickSettings(false)" class="p-2.5 rounded-2xl bg-white/10 font-semibold text-xs flex flex-col items-center gap-1 transition">
+        <span>⚙️</span><span>Vše</span>
+      </button>
+    </div>
+
+    <!-- Jas a Hlasitost -->
+    <div class="space-y-3 text-xs">
+      <div>
+        <div class="flex justify-between mb-1"><span>☀️ Jas obrazovky</span><span id="qs-bright-val">100%</span></div>
+        <input type="range" min="40" max="100" value="100" oninput="setSystemBrightness(this.value)" class="w-full accent-sky-400">
+      </div>
+      <div>
+        <div class="flex justify-between mb-1"><span>🔊 Hlasitost systému</span><span id="qs-vol-val">80%</span></div>
+        <input type="range" min="0" max="100" value="80" oninput="setSystemVolume(this.value)" class="w-full accent-sky-400">
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 9. CENTRUM NOTIFIKACÍ & SCHRÁNKA ==================== -->
+  <div id="notif-panel" class="os-glass panel-hidden fixed bottom-16 right-4 z-[7500] w-80 sm:w-96 rounded-3xl p-4 shadow-2xl">
+    <div class="flex items-center justify-between pb-2.5 mb-3 border-b border-white/10">
+      <span class="text-xs font-bold uppercase tracking-wider">Centrum oznámení</span>
+      <button onclick="clearNotifications()" class="text-xs text-sky-400 hover:underline">Vymazat vše</button>
+    </div>
+    <div id="notif-list" class="max-h-56 overflow-y-auto space-y-2 mb-3 text-xs"></div>
+    <div class="pt-2.5 border-t border-white/10">
+      <div class="text-[11px] font-bold uppercase tracking-wider opacity-70 mb-1.5">📋 Historie schránky (Clipboard)</div>
+      <div id="clipboard-list" class="max-h-24 overflow-y-auto space-y-1 text-[11px]"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 10. START MENU (UKOTVENÉ VPRAVO DOLE) ==================== -->
+  <div id="start-menu" class="os-glass start-menu-panel panel-hidden fixed bottom-16 right-3 z-[7600] w-[350px] sm:w-[460px] rounded-3xl p-5 shadow-2xl">
+    <!-- Hlavička Start menu -->
+    <div class="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-sky-500 to-indigo-500 flex items-center justify-center font-black text-white shadow-md">K</div>
+        <div>
+          <div class="text-sm font-bold">Uživatel KraTIOr</div>
+          <div class="text-[11px] text-emerald-400">● KraTIOr OS v3.0 • 30 Aplikací</div>
+        </div>
+      </div>
+      <button onclick="toggleSpotlight(true); toggleStartMenu(false)" class="px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-semibold">
+        🔍 Ctrl+K
+      </button>
+    </div>
+
+    <!-- Vyhledávání ve Startu -->
+    <input id="start-search" type="text" placeholder="Hledat mezi 30 aplikacemi..." oninput="renderStartApps(this.value)"
+      class="w-full bg-black/25 border border-white/15 rounded-xl px-3.5 py-2 text-xs mb-3 focus:outline-none focus:border-sky-400 selectable-text" />
+
+    <!-- Kategorie aplikací -->
+    <div id="start-categories" class="flex gap-1.5 overflow-x-auto pb-2 mb-2 text-[11px]">
+      <button onclick="setStartCategory('all')" class="cat-pill px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-bold shrink-0">Vše (30)</button>
+      <button onclick="setStartCategory('games')" class="cat-pill px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 shrink-0">🎮 Hry</button>
+      <button onclick="setStartCategory('office')" class="cat-pill px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 shrink-0">📊 Kancelář</button>
+      <button onclick="setStartCategory('media')" class="cat-pill px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 shrink-0">🎨 Tvorba & Média</button>
+      <button onclick="setStartCategory('system')" class="cat-pill px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 shrink-0">🛠️ Systém & Nástroje</button>
+    </div>
+
+    <!-- Mřížka 30 aplikací -->
+    <div id="start-apps-grid" class="grid grid-cols-4 sm:grid-cols-5 gap-2 max-h-64 overflow-y-auto pr-1 mb-4"></div>
+
+    <!-- Spodní lišta napájení Start Menu -->
+    <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-2 text-xs">
+      <button onclick="lockOS()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 font-medium transition">🔒 Zamknout</button>
+      <button onclick="sleepOS()" class="px-3 py-1.5 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/40 text-indigo-300 font-medium transition">💤 Spánek</button>
+      <button onclick="rebootOS()" class="px-3 py-1.5 rounded-xl bg-rose-500/25 hover:bg-rose-500/40 text-rose-300 font-medium transition">🔄 Restart</button>
+    </div>
+  </div>
+
+  <!-- ==================== 11. SPODNÍ HLAVNÍ PANEL (TASKBAR) ==================== -->
+  <footer class="os-glass fixed bottom-0 left-0 right-0 h-14 z-[7000] px-2.5 sm:px-4 flex items-center justify-between border-t border-white/15">
+    
+    <!-- LEVÁ ČÁST: Zobrazit plochu + Virtuální plochy (1, 2, 3) + Otevřená okna -->
+    <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto max-w-[56vw] sm:max-w-[66vw] py-1">
+      <!-- Zobrazit plochu -->
+      <button onclick="minimizeAllWindows()" title="Minimalizovat vše (Zobrazit plochu)" class="px-2 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs shrink-0 transition">
+        🖥️
+      </button>
+
+      <!-- Virtuální plochy 1, 2, 3 -->
+      <div class="hidden md:flex items-center bg-black/25 rounded-xl p-0.5 border border-white/10 shrink-0">
+        <button onclick="switchDesktop(1)" id="vdesk-1" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-sky-500 text-slate-950 transition">P1</button>
+        <button onclick="switchDesktop(2)" id="vdesk-2" class="px-2 py-1 rounded-lg text-[11px] font-bold opacity-70 hover:opacity-100 transition">P2</button>
+        <button onclick="switchDesktop(3)" id="vdesk-3" class="px-2 py-1 rounded-lg text-[11px] font-bold opacity-70 hover:opacity-100 transition">P3</button>
+      </div>
+
+      <!-- Přepínač úloh (Task View) -->
+      <button onclick="toggleTaskView()" title="Přehled oken (Alt+Tab)" class="hidden sm:flex px-2 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs shrink-0 transition">
+        🗂️
+      </button>
+
+      <div class="h-6 w-[1px] bg-white/15 shrink-0"></div>
+
+      <!-- Dynamický seznam otevřených oken -->
+      <div id="taskbar-apps" class="flex items-center gap-1.5"></div>
+    </div>
+
+    <!-- PRAVÁ ČÁST: Systémová lišta + Hodiny + TLAČÍTKO START S LOGEM KraTIOr VPRAVO -->
+    <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+      
+      <!-- Rychlé nastavení (Wi-Fi, Zvuk, Baterie) -->
+      <button onclick="toggleQuickSettings()" title="Rychlé nastavení" class="hidden sm:flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs transition">
+        <span id="tb-wifi-icon">📶</span>
+        <span id="tb-vol-icon">🔊</span>
+        <span id="tb-bat-text" class="text-[11px] font-semibold text-emerald-400">98%</span>
+      </button>
+
+      <!-- Notifikace -->
+      <button onclick="toggleNotifPanel()" title="Centrum oznámení" class="relative p-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-xs transition">
+        🔔
+        <span id="notif-badge" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-sky-500 text-slate-950 text-[10px] font-extrabold flex items-center justify-center">2</span>
+      </button>
+
+      <!-- Hodiny a Datum -->
+      <button onclick="openApp('calendar')" title="Otevřít Kalendář" class="text-right leading-tight px-1.5 py-1 rounded-xl hover:bg-white/10 transition">
+        <div id="os-clock-time" class="text-xs sm:text-sm font-bold">12:00</div>
+        <div id="os-clock-date" class="text-[10px] opacity-75">26. 11. 2026</div>
+      </button>
+
+      <!-- HLAVNÍ TLAČÍTKO START VPRAVO S LOGEM KraTIOr -->
+      <button id="start-btn" onclick="toggleStartMenu()" title="Start – KraTIOr OS"
+        class="group flex items-center gap-2 pl-2.5 pr-3 py-1.5 rounded-2xl bg-gradient-to-r from-sky-500/25 via-indigo-500/25 to-teal-500/25 hover:from-sky-500/40 hover:to-teal-500/40 border border-sky-400/40 shadow-[0_0_16px_rgba(56,189,248,0.28)] transition-all active:scale-95">
+        <svg width="26" height="26" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="group-hover:rotate-6 transition-transform">
+          <defs>
+            <linearGradient id="tbLogoGrad" x1="10" y1="10" x2="110" y2="110" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#38BDF8" />
+              <stop offset="50%" stop-color="#818CF8" />
+              <stop offset="100%" stop-color="#2DD4BF" />
+            </linearGradient>
+          </defs>
+          <polygon points="60,6 108,33 108,87 60,114 12,87 12,33" fill="#0F172A" stroke="url(#tbLogoGrad)" stroke-width="7" stroke-linejoin="round"/>
+          <path d="M43 36V84" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round"/>
+          <path d="M78 36L51 60L79 84" stroke="url(#tbLogoGrad)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="text-xs font-extrabold tracking-wide bg-gradient-to-r from-sky-300 to-teal-200 bg-clip-text text-transparent hidden sm:inline">Start</span>
+      </button>
+
+    </div>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT: JÁDRO KRA-TI-OR OS + 30 APLIKACÍ ==================== -->
+  <script>
+    /* ==========================================================================
+       1. SYSTÉMOVÝ ZVUKOVÝ SYNTÉZÁTOR (WEB AUDIO API)
+       ========================================================================== */
+    let audioCtx = null;
+    let isMuted = false;
+    let systemVolume = 0.8;
+
+    function playSysSound(type = 'click') {
+      if (isMuted || systemVolume <= 0) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        const vol = 0.08 * systemVolume;
+
+        if (type === 'boot') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(261.63, now);
+          osc.frequency.exponentialRampToValueAtTime(523.25, now + 0.35);
+          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.7);
+          gain.gain.setValueAtTime(vol * 1.4, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+          osc.start(now); osc.stop(now + 0.85);
+        } else if (type === 'open') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(680, now + 0.12);
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          osc.start(now); osc.stop(now + 0.13);
+        } else if (type === 'notif') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(587.33, now);
+          osc.frequency.setValueAtTime(880, now + 0.09);
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now); osc.stop(now + 0.25);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(600, now);
+          gain.gain.setValueAtTime(vol * 0.5, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+          osc.start(now); osc.stop(now + 0.04);
+        }
+      } catch (e) {}
+    }
+
+    function toggleMuteBoot() {
+      isMuted = !isMuted;
+      document.getElementById('boot-mute-btn').textContent = isMuted ? '🔇 Ztlumeno' : '🔊 Zvuk zapnut';
+    }
+
+    /* ==========================================================================
+       2. SDÍLENÝ VIRTUÁLNÍ SOUBOROVÝ SYSTÉM (VFS) + KOŠ + SCHRÁNKA
+       ========================================================================== */
+    const defaultVFS = {
+      folders: ['Plocha', 'Dokumenty', 'Obrázky', 'Hry'],
+      files: [
+        { id: 'f1', name: 'Vitejte_v_KraTIOr.txt', folder: 'Dokumenty', type: 'text', content: 'Vítejte v operačním systému KraTIOr OS v3.0!\n\nTento souborový systém je plně sdílený mezi Průzkumníkem souborů, Poznámkovým blokem, Terminálem i Plochou.', date: '26. 11. 2026' },
+        { id: 'f2', name: 'Poznamky_k_projektu.txt', folder: 'Dokumenty', type: 'text', content: 'Seznam úkolů:\n- Vyzkoušet Minecraft a Roblox\n- Nakreslit obrázek ve Sketchbooku\n- Otestovat příkazy v KraTIOr Terminálu', date: '26. 11. 2026' },
+        { id: 'f3', name: 'Ukázková_krajina.png', folder: 'Obrázky', type: 'image', content: 'gradient:linear-gradient(135deg,#0284c7,#6366f1,#14b8a6)', date: '26. 11. 2026' },
+        { id: 'f4', name: 'Neon_KraTIOr.png', folder: 'Obrázky', type: 'image', content: 'gradient:linear-gradient(135deg,#ec4899,#8b5cf6,#06b6d4)', date: '26. 11. 2026' }
+      ],
+      trash: []
+    };
+
+    let vfs = JSON.parse(localStorage.getItem('kratior_vfs_v3')) || defaultVFS;
+    function saveVFS() {
+      localStorage.setItem('kratior_vfs_v3', JSON.stringify(vfs));
+      renderDesktopIcons();
+    }
+
+    let clipboardHistory = ['Vítejte v KraTIOr OS!', 'https://kratior.os'];
+    function copyToOSClipboard(text) {
+      if (!text) return;
+      clipboardHistory.unshift(text);
+      if (clipboardHistory.length > 10) clipboardHistory.pop();
+      renderClipboard();
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) {}
+      showToast('Zkopírováno do schránky KraTIOr');
+    }
+
+    /* ==========================================================================
+       3. NOTIFIKACE A TOAST OZNÁMENÍ
+       ========================================================================== */
+    let notifications = [
+      { id: 1, title: 'KraTIOr OS v3.0 připraven', text: 'Všech 30 aplikací a 21 funkcí bylo úspěšně načteno.', time: 'Právě teď' },
+      { id: 2, title: 'Tip pro rychlé ovládání', text: 'Stiskněte Ctrl+K pro globální vyhledávání nebo klikněte pravým tlačítkem na plochu.', time: 'Před 1 min' }
+    ];
+
+    function pushNotification(title, text) {
+      notifications.unshift({ id: Date.now(), title, text, time: new Date().toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' }) });
+      renderNotifications();
+      showToast(`${title}: ${text}`);
+      playSysSound('notif');
+    }
+
+    function showToast(msg) {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      el.className = 'os-glass px-4 py-2.5 rounded-2xl shadow-xl border border-sky-400/35 text-xs font-medium flex items-center gap-2 animate-bounce';
+      el.innerHTML = `<span class="text-sky-400">✦</span><span>${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => { el.classList.remove('animate-bounce'); }, 600);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3200);
+    }
+
+    function renderNotifications() {
+      const list = document.getElementById('notif-list');
+      const badge = document.getElementById('notif-badge');
+      badge.textContent = notifications.length;
+      badge.style.display = notifications.length > 0 ? 'flex' : 'none';
+      if (notifications.length === 0) {
+        list.innerHTML = `<div class="opacity-60 text-center py-4">Žádná nová oznámení</div>`;
+        return;
+      }
+      list.innerHTML = notifications.map(n => `
+        <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
+          <div class="flex justify-between font-bold text-sky-300 mb-0.5"><span>${n.title}</span><span class="text-[10px] opacity-60">${n.time}</span></div>
+          <div class="opacity-85">${n.text}</div>
+        </div>
+      `).join('');
+    }
+
+    function clearNotifications() {
+      notifications = [];
+      renderNotifications();
+    }
+
+    function renderClipboard() {
+      const list = document.getElementById('clipboard-list');
+      list.innerHTML = clipboardHistory.map(item => `
+        <div onclick="copyToOSClipboard('${item.replace(/'/g, "\\'")}')" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 truncate cursor-pointer">
+          ${item}
+        </div>
+      `).join('');
+    }
+
+    /* ==========================================================================
+       4. DEFINICE VŠECH 30 UNIKÁTNÍCH APLIKACÍ S PŘESNÝMI SVG IKONAMI
+       ========================================================================== */
+    const APPS = [
+      {
+        id: 'minecraft', name: 'Minecraft', cat: 'games', desktop: true,
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><polygon points="32,6 58,19 32,32 6,19" fill="#5CB85C"/><polygon points="32,6 45,12.5 32,19 19,12.5" fill="#6ED16E"/><polygon points="6,19 32,32 32,58 6,45" fill="#866043"/><polygon points="32,32 58,19 58,45 32,58" fill="#6B4C35"/><rect x="11" y="34" width="4" height="4" fill="#6B4C35"/><rect x="21" y="42" width="5" height="4" fill="#593E2B"/><rect x="44" y="33" width="4" height="4" fill="#523927"/><polygon points="6,19 32,32 32,40 26,37 26,41 20,38 20,34 13,30.5 13,35 6,31.5" fill="#4FA34F"/><polygon points="32,32 58,19 58,31 52,34 52,30 45,33.5 45,38 38,41.5 38,37 32,40" fill="#3E873E"/></svg>`,
+        w: 740, h: 500, init: initMinecraft
+      },
+      {
+        id: 'roblox', name: 'Roblox', cat: 'games', desktop: true,
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="14" fill="#111827"/><g transform="rotate(-14 32 32)"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 12H52V52H12V12ZM26 26V38H38V26H26Z" fill="#FFFFFF"/></g></svg>`,
+        w: 720, h: 480, init: initRoblox
+      },
+      {
+        id: 'sketchbook', name: 'Sketchbook', cat: 'media', desktop: true,
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><defs><linearGradient id="sbG" x1="0" y1="0" x2="64" y2="64"><stop offset="0%" stop-color="#FF7A00"/><stop offset="100%" stop-color="#D92D20"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#sbG)"/><polygon points="18,64 21,36 43,36 46,64" fill="#F8FAFC"/><polygon points="21,36 32,12 43,36" fill="#FDE68A"/><polygon points="28.3,20 32,12 35.7,20" fill="#1E293B"/></svg>`,
+        w: 780, h: 520, init: initSketchbook
+      },
+      {
+        id: 'explorer', name: 'Průzkumník', cat: 'system', desktop: true,
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="14" fill="#0284C7"/><path d="M10 22C10 18.7 12.7 16 16 16H27L32 21H48C51.3 21 54 23.7 54 27V46C54 49.3 51.3 52 48 52H16C12.7 52 10 49.3 10 46V22Z" fill="#38BDF8"/><rect x="10" y="25" width="44" height="27" rx="5" fill="#BAE6FD"/></svg>`,
+        w: 760, h: 490, init: initExplorer
+      },
+      {
+        id: 'terminal', name: 'Terminál', cat: 'system', desktop: true,
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="14" fill="#0F172A" stroke="#334155" stroke-width="2"/><path d="M16 22L28 32L16 42" stroke="#22C55E" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><line x1="32" y1="42" x2="48" y2="42" stroke="#38BDF8" stroke-width="5" stroke-linecap="round"/></svg>`,
+        w: 680, h: 440, init: initTerminal
+      },
+      {
+        id: 'notepad', name: 'Poznámkový blok', cat: 'office', desktop: true,
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="14" fill="#2563EB"/><rect x="16" y="12" width="32" height="40" rx="4" fill="#FFFFFF"/><line x1="22" y1="22" x2="42" y2="22" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/><line x1="22" y1="30" x2="42" y2="30" stroke="#94A3B8" stroke-width="3" stroke-linecap="round"/><line x1="22" y1="38" x2="34" y2="38" stroke="#38BDF8" stroke-width="3" stroke-linecap="round"/></svg>`,
+        w: 660, h: 460, init: initNotepad
+      },
+      {
+        id: 'browser', name: 'KraTIOr Net', cat: 'system', desktop: true,
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="14" fill="#1E1B4B"/><circle cx="32" cy="32" r="20" stroke="#38BDF8" stroke-width="3.5" fill="none"/><ellipse cx="32" cy="32" rx="9" ry="20" stroke="#818CF8" stroke-width="2.5" fill="none"/><line x1="12" y1="32" x2="52" y2="32" stroke="#2DD4BF" stroke-width="2.5"/></svg>`,
+        w: 820, h: 530, init: initBrowser
+      },
+      {
+        id: 'calculator', name: 'Kalkulačka', cat: 'office', desktop: false,
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="14" fill="#1E293B"/><rect x="16" y="11" width="32" height="12" rx="3" fill="#38BDF8"/><circle cx="21" cy="31" r="3" fill="#94A3B8"/><circle cx="32" cy="31" r="3" fill="#94A3B8"/><circle cx="43" cy="31" r="3" fill="#F97316"/><circle cx="21" cy="41" r="3" fill="#94A3B8"/><circle cx="32" cy="41" r="3" fill="#94A3B8"/><circle cx="43" cy="41" r="3" fill="#F97316"/><rect x="18" y="48" width="28" height="6" rx="3" fill="#22C55E"/></svg>`,
+        w: 360, h: 490, init: initCalculator
+      },
+      {
+        id: 'settings', name: 'Nastavení', cat: 'system', desktop: true,
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="14" fill="#334155"/><circle cx="32" cy="32" r="10" stroke="#38BDF8" stroke-width="5" fill="none"/><path d="M32 10V16M32 48V54M10 32H16M48 32H54M16.5 16.5L21 21M43 43L47.5 47.5M47.5 16.5L43 21M21 43L16.5 47.5" stroke="#E2E8F0" stroke-width="4.5" stroke-linecap="round"/></svg>`,
+        w: 720, h: 480, init: initSettings
+      },
+      {
+        id: 'taskmgr', name: 'Správce úloh', cat: 'system', desktop: false,
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="14" fill="#064E3B"/><polyline points="10,38 22,38 27,20 35,46 41,28 46,38 54,38" fill="none" stroke="#34D399" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+        w: 660, h: 460, init: initTaskManager
+      },
+      {
+        id: 'music', name: 'Hudební studio', cat: 'media', desktop: false,
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="14" fill="#7C3AED"/><path d="M26 42V18L46 14V38" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="21" cy="43" r="6" fill="#38BDF8"/><circle cx="41" cy="39" r="6" fill="#38BDF8"/></svg>`,
+        w: 620, h: 440, init: initMusicPlayer
+      },
+      {
+        id: 'piano', name: 'Piano Synth', cat: 'media', desktop: false,
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="14" fill="#18181B"/><rect x="12" y="14" width="40" height="36" rx="4" fill="#FFFFFF"/><line x1="22" y1="14" x2="22" y2="50" stroke="#CBD5E1" stroke-width="2"/><line x1="32" y1="14" x2="32" y2="50" stroke="#CBD5E1" stroke-width="2"/><line x1="42" y1="14" x2="42" y2="50" stroke="#CBD5E1" stroke-width="2"/><rect x="19" y="14" width="6" height="22" rx="1.5" fill="#0F172A"/><rect x="29" y="14" width="6" height="22" rx="1.5" fill="#0F172A"/><rect x="39" y="14" width="6" height="22" rx="1.5" fill="#0F172A"/></svg>`,
+        w: 720, h: 390, init: initPiano
+      },
+      {
+        id: 'calendar', name: 'Kalendář', cat: 'office', desktop: false,
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="14" fill="#F8FAFC"/><path d="M0 14C0 6.3 6.3 0 14 0H50C57.7 0 64 6.3 64 14V22H0V14Z" fill="#EF4444"/><text x="32" y="48" text-anchor="middle" font-size="24" font-weight="800" fill="#0F172A">26</text></svg>`,
+        w: 680, h: 480, init: initCalendar
+      },
+      {
+        id: 'todo', name: 'Úkolovník', cat: 'office', desktop: false,
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="14" fill="#0D9488"/><path d="M18 32L27 41L46 22" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
+        w: 520, h: 460, init: initTodo
+      },
+      {
+        id: 'weather', name: 'Počasí', cat: 'system', desktop: false,
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="14" fill="#0284C7"/><circle cx="24" cy="24" r="10" fill="#FACC15"/><path d="M22 44H46C50.4 44 54 40.4 54 36C54 31.8 50.8 28.4 46.7 28C45.3 21.7 39.7 17 33 17C26.1 17 20.3 22 19.2 28.6C15.6 29.5 13 32.8 13 36.7C13 40.7 16.3 44 22 44Z" fill="#FFFFFF"/></svg>`,
+        w: 640, h: 440, init: initWeather
+      },
+      {
+        id: 'clock', name: 'Hodiny & Stopky', cat: 'system', desktop: false,
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="14" fill="#1E293B"/><circle cx="32" cy="32" r="20" stroke="#38BDF8" stroke-width="4" fill="none"/><polyline points="32,20 32,32 41,37" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
+        w: 520, h: 430, init: initClockApp
+      },
+      {
+        id: 'camera', name: 'Fotoaparát', cat: 'media', desktop: false,
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="14" fill="#312E81"/><rect x="12" y="20" width="40" height="28" rx="6" fill="#E2E8F0"/><circle cx="32" cy="34" r="9" fill="#0F172A" stroke="#38BDF8" stroke-width="3"/><rect x="22" y="15" width="20" height="6" rx="2" fill="#94A3B8"/></svg>`,
+        w: 640, h: 480, init: initCamera
+      },
+      {
+        id: 'gallery', name: 'Galerie', cat: 'media', desktop: false,
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="14" fill="#DB2777"/><rect x="12" y="14" width="40" height="36" rx="5" fill="#FDF2F8"/><circle cx="23" cy="25" r="4" fill="#F59E0B"/><polygon points="15,46 27,32 36,41 42,35 49,46" fill="#10B981"/></svg>`,
+        w: 680, h: 470, init: initGallery
+      },
+      {
+        id: 'codeeditor', name: 'HTML Studio', cat: 'office', desktop: false,
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="14" fill="#0F172A"/><polyline points="24,22 14,32 24,42" stroke="#38BDF8" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><polyline points="40,22 50,32 40,42" stroke="#F472B6" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><line x1="35" y1="18" x2="29" y2="46" stroke="#A78BFA" stroke-width="4" stroke-linecap="round"/></svg>`,
+        w: 800, h: 500, init: initCodeEditor
+      },
+      {
+        id: 'spreadsheet', name: 'KraTIOr Calc', cat: 'office', desktop: false,
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="14" fill="#15803D"/><rect x="14" y="14" width="36" height="36" rx="4" fill="#FFFFFF"/><line x1="14" y1="26" x2="50" y2="26" stroke="#15803D" stroke-width="2.5"/><line x1="14" y1="38" x2="50" y2="38" stroke="#15803D" stroke-width="2.5"/><line x1="28" y1="14" x2="28" y2="50" stroke="#15803D" stroke-width="2.5"/></svg>`,
+        w: 760, h: 480, init: initSpreadsheet
+      },
+      {
+        id: 'slides', name: 'KraTIOr Slides', cat: 'office', desktop: false,
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="14" fill="#D97706"/><rect x="12" y="16" width="40" height="28" rx="4" fill="#FFFBEB"/><polygon points="28,23 40,30 28,37" fill="#D97706"/><line x1="32" y1="44" x2="32" y2="52" stroke="#FFFBEB" stroke-width="4" stroke-linecap="round"/></svg>`,
+        w: 740, h: 480, init: initSlides
+      },
+      {
+        id: 'converter', name: 'Převodník', cat: 'system', desktop: false,
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="14" fill="#4F46E5"/><path d="M18 24H46M46 24L39 17M46 24L39 31M46 40H18M18 40L25 33M18 40L25 47" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`,
+        w: 500, h: 430, init: initConverter
+      },
+      {
+        id: 'passgen', name: 'Hesla & QR', cat: 'system', desktop: false,
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="14" fill="#0F766E"/><rect x="18" y="28" width="28" height="22" rx="5" fill="#CCFBF1"/><path d="M23 28V21C23 16 41 16 41 21V28" stroke="#FFFFFF" stroke-width="4.5" fill="none"/><circle cx="32" cy="39" r="3.5" fill="#0F766E"/></svg>`,
+        w: 540, h: 450, init: initPassGen
+      },
+      {
+        id: 'maps', name: 'KraTIOr Mapy', cat: 'system', desktop: false,
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="14" fill="#0369A1"/><path d="M32 13C24.8 13 19 18.8 19 26C19 35.8 32 51 32 51C32 51 45 35.8 45 26C45 18.8 39.2 13 32 13Z" fill="#F43F5E"/><circle cx="32" cy="26" r="5" fill="#FFFFFF"/></svg>`,
+        w: 720, h: 480, init: initMaps
+      },
+      {
+        id: 'snake', name: 'Had (Snake)', cat: 'games', desktop: false,
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="14" fill="#14532D"/><path d="M16 44H36V30H24V18H46" stroke="#4ADE80" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="48" cy="44" r="5" fill="#EF4444"/></svg>`,
+        w: 520, h: 520, init: initSnake
+      },
+      {
+        id: 'tetris', name: 'Tetris Blocks', cat: 'games', desktop: false,
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="14" fill="#1E1B4B"/><rect x="26" y="14" width="12" height="12" rx="2" fill="#A855F7"/><rect x="14" y="26" width="12" height="12" rx="2" fill="#A855F7"/><rect x="26" y="26" width="12" height="12" rx="2" fill="#A855F7"/><rect x="38" y="26" width="12" height="12" rx="2" fill="#A855F7"/><rect x="14" y="40" width="24" height="10" rx="2" fill="#38BDF8"/></svg>`,
+        w: 520, h: 540, init: initTetris
+      },
+      {
+        id: 'minesweeper', name: 'Hledání min', cat: 'games', desktop: false,
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="14" fill="#334155"/><circle cx="32" cy="34" r="13" fill="#0F172A"/><path d="M32 15V21M32 47V53M13 34H19M45 34H51M19 21L23 25M41 43L45 47M45 21L41 25M23 43L19 47" stroke="#F43F5E" stroke-width="4" stroke-linecap="round"/><circle cx="28" cy="30" r="3" fill="#FFFFFF"/></svg>`,
+        w: 500, h: 520, init: initMinesweeper
+      },
+      {
+        id: 'game2048', name: 'Hra 2048', cat: 'games', desktop: false,
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="14" fill="#F59E0B"/><text x="32" y="39" text-anchor="middle" font-size="18" font-weight="900" fill="#FFFFFF">2048</text></svg>`,
+        w: 460, h: 520, init: init2048
+      },
+      {
+        id: 'tictactoe', name: 'Piškvorky AI', cat: 'games', desktop: false,
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="14" fill="#1E293B"/><line x1="25" y1="12" x2="25" y2="52" stroke="#475569" stroke-width="3"/><line x1="39" y1="12" x2="39" y2="52" stroke="#475569" stroke-width="3"/><line x1="12" y1="25" x2="52" y2="25" stroke="#475569" stroke-width="3"/><line x1="12" y1="39" x2="52" y2="39" stroke="#475569" stroke-width="3"/><path d="M14 14L21 21M21 14L14 21" stroke="#38BDF8" stroke-width="3" stroke-linecap="round"/><circle cx="46" cy="46" r="4.5" stroke="#F43F5E" stroke-width="3" fill="none"/></svg>`,
+        w: 440, h: 500, init: initTicTacToe
+      },
+      {
+        id: 'trash', name: 'Koš', cat: 'system', desktop: true,
+        svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="14" fill="#475569"/><path d="M20 22H44L41 50H23L20 22Z" fill="#CBD5E1"/><rect x="17" y="17" width="30" height="4" rx="2" fill="#F8FAFC"/><path d="M27 17V14H37V17" stroke="#F8FAFC" stroke-width="3" fill="none"/></svg>`,
+        w: 580, h: 420, init: initTrash
+      }
+    ];
+
+    /* ==========================================================================
+       5. BOOTOVACÍ SEKVENČNÍ LOGIKA, ZAMYKÁNÍ, SPÁNEK
+       ========================================================================== */
+    const biosLines = [
+      "[OK] KraTIOr UEFI Firmware v3.0.26 inicializován",
+      "[OK] Detekováno 16384 MB KraTIOr Quantum RAM",
+      "[OK] Připojování virtuálního disku VFS (/dev/kda1)...",
+      "[OK] Načítání grafického jádra KraTIOr Compositor",
+      "[OK] Ověřování herních modulů: Minecraft, Roblox, Sketchbook",
+      "[OK] Spouštění uživatelského rozhraní KraTIOr Desktop..."
+    ];
+
+    function startBootSequence() {
+      const bootScreen = document.getElementById('boot-screen');
+      const bar = document.getElementById('boot-progress-bar');
+      const statusText = document.getElementById('boot-status-text');
+      const biosLog = document.getElementById('bios-log');
+
+      bootScreen.style.display = 'flex';
+      bootScreen.style.opacity = '1';
+      bar.style.width = '0%';
+      biosLog.innerHTML = '';
+
+      let progress = 0;
+      let lineIdx = 0;
+
+      const interval = setInterval(() => {
+        progress += Math.floor(Math.random() * 14) + 9;
+        if (progress > 100) progress = 100;
+        bar.style.width = progress + '%';
+
+        if (lineIdx < biosLines.length) {
+          biosLog.innerHTML += `<div>${biosLines[lineIdx]}</div>`;
+          biosLog.scrollTop = biosLog.scrollHeight;
+          statusText.textContent = biosLines[lineIdx].replace('[OK] ', '');
+          lineIdx++;
+        }
+
+        if (progress >= 100) {
+          clearInterval(interval);
+          playSysSound('boot');
+          setTimeout(() => {
+            bootScreen.style.opacity = '0';
+            setTimeout(() => { bootScreen.style.display = 'none'; }, 650);
+          }, 300);
+        }
+      }, 220);
+    }
+
+    function lockOS() {
+      toggleStartMenu(false);
+      document.getElementById('lock-screen').classList.remove('hidden');
+      document.getElementById('lock-screen').classList.add('flex');
+    }
+    function unlockOS() {
+      playSysSound('open');
+      document.getElementById('lock-screen').classList.add('hidden');
+      document.getElementById('lock-screen').classList.remove('flex');
+      document.getElementById('lock-password').value = '';
+    }
+    function sleepOS() {
+      toggleStartMenu(false);
+      document.getElementById('sleep-screen').classList.remove('hidden');
+      document.getElementById('sleep-screen').classList.add('flex');
+    }
+    function wakeFromSleep() {
+      document.getElementById('sleep-screen').classList.add('hidden');
+      document.getElementById('sleep-screen').classList.remove('flex');
+      playSysSound('open');
+    }
+    function rebootOS() {
+      toggleStartMenu(false);
+      document.getElementById('windows-container').innerHTML = '';
+      openWindows = {};
+      renderTaskbar();
+      startBootSequence();
+    }
+
+    /* ==========================================================================
+       6. HODINY, SYSTÉMOVÝ MONITOR A TAPETY
+       ========================================================================== */
+    function updateAllClocks() {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('cs-CZ', { hour: '2-digit', minute: '2-digit' });
+      const dateStr = now.toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric' });
+      const longDate = now.toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+      document.getElementById('os-clock-time').textContent = timeStr;
+      document.getElementById('os-clock-date').textContent = dateStr;
+      document.getElementById('w-time').textContent = timeStr;
+      document.getElementById('w-date').textContent = dateStr;
+      document.getElementById('lock-time').textContent = timeStr;
+      document.getElementById('lock-date').textContent = longDate.charAt(0).toUpperCase() + longDate.slice(1);
+    }
+    setInterval(updateAllClocks, 1000);
+    updateAllClocks();
+
+    setInterval(() => {
+      const count = Object.keys(openWindows).length;
+      const cpu = Math.min(96, 8 + count * 9 + Math.floor(Math.random() * 11));
+      const ram = (3.4 + count * 0.65 + Math.random() * 0.3).toFixed(1);
+      document.getElementById('w-cpu-val').textContent = `${cpu}% CPU`;
+      document.getElementById('w-cpu-bar').style.width = `${cpu}%`;
+      document.getElementById('w-ram-val').textContent = `${ram} / 16 GB`;
+    }, 2200);
+
+    const wallpapers = ['wp-nebula', 'wp-cyber', 'wp-emerald', 'wp-sunset', 'wp-daylight', 'wp-particles'];
+    let currentWpIdx = 0;
+
+    function setWallpaper(wpClass) {
+      const desk = document.getElementById('desktop');
+      wallpapers.forEach(w => desk.classList.remove(w));
+      desk.classList.add(wpClass);
+      currentWpIdx = wallpapers.indexOf(wpClass);
+      const pCanvas = document.getElementById('wallpaper-canvas');
+      if (wpClass === 'wp-particles') {
+        pCanvas.classList.remove('hidden');
+        startParticlesWallpaper();
+      } else {
+        pCanvas.classList.add('hidden');
+      }
+    }
+
+    function cycleWallpaper() {
+      closeContextMenu();
+      currentWpIdx = (currentWpIdx + 1) % wallpapers.length;
+      setWallpaper(wallpapers[currentWpIdx]);
+      showToast('Tapeta plochy byla změněna');
+    }
+
+    let particlesStarted = false;
+    function startParticlesWallpaper() {
+      if (particlesStarted) return;
+      particlesStarted = true;
+      const canvas = document.getElementById('wallpaper-canvas');
+      const ctx = canvas.getContext('2d');
+      const pts = Array.from({ length: 55 }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        vx: (Math.random() - 0.5) * 0.9,
+        vy: (Math.random() - 0.5) * 0.9,
+        r: Math.random() * 2.5 + 1
+      }));
+      function anim() {
+        if (!canvas.classList.contains('hidden')) {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          pts.forEach(p => {
+            p.x += p.vx; p.y += p.vy;
+            if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+            if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+          });
+        }
+        requestAnimationFrame(anim);
+      }
+      anim();
+    }
+
+    /* ==========================================================================
+       7. IKONY NA PLOŠE (PŘETAHOVÁNÍ + CONTEXT MENU)
+       ========================================================================== */
+    let iconPositions = JSON.parse(localStorage.getItem('kratior_icon_pos_v3')) || {};
+
+    function renderDesktopIcons() {
+      const container = document.getElementById('desktop-icons');
+      container.innerHTML = '';
+
+      const desktopApps = APPS.filter(a => a.desktop);
+      const desktopFiles = vfs.files.filter(f => f.folder === 'Plocha');
+
+      const items = [
+        ...desktopApps.map(a => ({ kind: 'app', id: a.id, name: a.name, svg: a.svg })),
+        ...desktopFiles.map(f => ({
+          kind: 'file', id: f.id, name: f.name,
+          svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="14" fill="#1E293B"/><rect x="16" y="12" width="32" height="40" rx="4" fill="#F8FAFC"/><text x="32" y="38" text-anchor="middle" font-size="11" font-weight="800" fill="#0284C7">TXT</text></svg>`
+        }))
+      ];
+
+      items.forEach((item, idx) => {
+        const col = Math.floor(idx / 5);
+        const row = idx % 5;
+        const pos = iconPositions[item.id] || { x: 18 + col * 102, y: 18 + row * 104 };
+
+        const btn = document.createElement('div');
+        btn.className = 'absolute flex flex-col items-center w-24 p-2 rounded-2xl hover:bg-white/10 active:bg-white/20 cursor-pointer transition border border-transparent hover:border-white/15 group';
+        btn.style.left = pos.x + 'px';
+        btn.style.top = pos.y + 'px';
+
+        btn.innerHTML = `
+          <div class="w-13 h-13 w-12 h-12 mb-1.5 flex items-center justify-center rounded-2xl shadow-lg group-hover:scale-105 transition-transform pointer-events-none">
+            ${item.svg}
+          </div>
+          <span class="text-[11px] font-semibold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)] text-center leading-tight line-clamp-2 pointer-events-none">${item.name}</span>
+        `;
+
+        // Přetahování ikony po ploše
+        let dragging = false, moved = false, sx, sy, ix, iy;
+        btn.addEventListener('mousedown', (e) => {
+          if (e.button !== 0) return;
+          dragging = true; moved = false;
+          sx = e.clientX; sy = e.clientY;
+          ix = btn.offsetLeft; iy = btn.offsetTop;
+        });
+        window.addEventListener('mousemove', (e) => {
+          if (!dragging) return;
+          const dx = e.clientX - sx, dy = e.clientY - sy;
+          if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+          if (moved) {
+            const nx = Math.max(8, Math.min(window.innerWidth - 100, ix + dx));
+            const ny = Math.max(8, Math.min(window.innerHeight - 150, iy + dy));
+            btn.style.left = nx + 'px';
+            btn.style.top = ny + 'px';
+            iconPositions[item.id] = { x: nx, y: ny };
+          }
+        });
+        window.addEventListener('mouseup', () => {
+          if (dragging) {
+            dragging = false;
+            if (moved) localStorage.setItem('kratior_icon_pos_v3', JSON.stringify(iconPositions));
+            else {
+              if (item.kind === 'app') openApp(item.id);
+              else openFileInApp(item.id);
+            }
+          }
+        });
+
+        container.appendChild(btn);
+      });
+    }
+
+    function arrangeDesktopIcons() {
+      closeContextMenu();
+      iconPositions = {};
+      localStorage.removeItem('kratior_icon_pos_v3');
+      renderDesktopIcons();
+      showToast('Ikony na ploše byly seřazeny');
+    }
+
+    function openDesktopContextMenu(e) {
+      if (e.target.closest('.os-window')) return;
+      e.preventDefault();
+      const cm = document.getElementById('context-menu');
+      cm.style.left = Math.min(window.innerWidth - 230, e.clientX) + 'px';
+      cm.style.top = Math.min(window.innerHeight - 260, e.clientY) + 'px';
+      cm.classList.remove('hidden');
+    }
+    function closeContextMenu() {
+      document.getElementById('context-menu').classList.add('hidden');
+    }
+    function ctxCreateFolder() {
+      closeContextMenu();
+      const name = 'Nová složka ' + (vfs.folders.length + 1);
+      vfs.folders.push(name);
+      saveVFS();
+      pushNotification('Průzkumník souborů', `Vytvořena složka "${name}"`);
+    }
+    function ctxCreateFile() {
+      closeContextMenu();
+      const id = 'f' + Date.now();
+      const name = `Poznamka_${vfs.files.length + 1}.txt`;
+      vfs.files.push({ id, name, folder: 'Plocha', type: 'text', content: 'Nový textový dokument v KraTIOr OS.', date: new Date().toLocaleDateString('cs-CZ') });
+      saveVFS();
+      pushNotification('Plocha KraTIOr', `Vytvořen soubor "${name}"`);
+    }
+    function toggleWidgetsVisibility() {
+      closeContextMenu();
+      document.getElementById('desktop-widgets').classList.toggle('hidden');
+    }
+
+    /* ==========================================================================
+       8. START MENU, RYCHLÉ NASTAVENÍ, SPOTLIGHT, VIRTUÁLNÍ PLOCHY
+       ========================================================================== */
+    let currentStartCat = 'all';
+    function setStartCategory(cat) {
+      currentStartCat = cat;
+      renderStartApps(document.getElementById('start-search').value);
+    }
+
+    function renderStartApps(query = '') {
+      const q = query.toLowerCase().trim();
+      const grid = document.getElementById('start-apps-grid');
+      const filtered = APPS.filter(a => {
+        const matchCat = currentStartCat === 'all' || a.cat === currentStartCat;
+        const matchQ = a.name.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      grid.innerHTML = filtered.map(a => `
+        <button onclick="openApp('${a.id}'); toggleStartMenu(false);" class="flex flex-col items-center p-2 rounded-2xl bg-white/5 hover:bg-white/15 border border-white/5 transition group">
+          <div class="w-10 h-10 mb-1.5 group-hover:scale-110 transition-transform">${a.svg}</div>
+          <span class="text-[11px] font-medium text-center leading-tight line-clamp-1">${a.name}</span>
+        </button>
+      `).join('');
+    }
+
+    function toggleStartMenu(force) {
+      const m = document.getElementById('start-menu');
+      const open = typeof force === 'boolean' ? force : m.classList.contains('panel-hidden');
+      closeAllPopups();
+      if (open) { m.classList.remove('panel-hidden'); playSysSound('click'); }
+    }
+    function toggleQuickSettings(force) {
+      const p = document.getElementById('quick-settings-panel');
+      const open = typeof force === 'boolean' ? force : p.classList.contains('panel-hidden');
+      closeAllPopups();
+      if (open) { p.classList.remove('panel-hidden'); playSysSound('click'); }
+    }
+    function toggleNotifPanel(force) {
+      const p = document.getElementById('notif-panel');
+      const open = typeof force === 'boolean' ? force : p.classList.contains('panel-hidden');
+      closeAllPopups();
+      if (open) { p.classList.remove('panel-hidden'); playSysSound('click'); }
+    }
+    function closeAllPopups() {
+      document.getElementById('start-menu').classList.add('panel-hidden');
+      document.getElementById('quick-settings-panel').classList.add('panel-hidden');
+      document.getElementById('notif-panel').classList.add('panel-hidden');
+      closeContextMenu();
+    }
+
+    // Rychlá nastavení logika
+    const qsState = { wifi: true, bt: true, night: false, powerSaver: false };
+    function toggleQuickSetting(key) {
+      qsState[key] = !qsState[key];
+      const btn = document.getElementById(`qs-${key}`);
+      btn.classList.toggle('bg-sky-500', qsState[key]);
+      btn.classList.toggle('text-slate-950', qsState[key]);
+      btn.classList.toggle('bg-white/10', !qsState[key]);
+      if (key === 'wifi') document.getElementById('tb-wifi-icon').textContent = qsState.wifi ? '📶' : '📴';
+      if (key === 'night') document.getElementById('nightlight-overlay').style.opacity = qsState.night ? '1' : '0';
+      playSysSound('click');
+    }
+    function toggleLightDarkTheme() {
+      document.body.classList.toggle('light-theme');
+      showToast(document.body.classList.contains('light-theme') ? 'Zapnut Světlý režim' : 'Zapnut Tmavý režim');
+    }
+    function togglePowerSaver() {
+      qsState.powerSaver = !qsState.powerSaver;
+      document.getElementById('tb-bat-text').textContent = qsState.powerSaver ? '98% 🍃' : '98%';
+      showToast(qsState.powerSaver ? 'Úsporný režim aktivován' : 'Standardní režim výkonu');
+    }
+    function setSystemBrightness(val) {
+      document.getElementById('qs-bright-val').textContent = val + '%';
+      document.getElementById('brightness-overlay').style.opacity = ((100 - val) / 100) * 0.75;
+    }
+    function setSystemVolume(val) {
+      systemVolume = val / 100;
+      document.getElementById('qs-vol-val').textContent = val + '%';
+      document.getElementById('tb-vol-icon').textContent = val == 0 ? '🔇' : '🔊';
+    }
+
+    // Spotlight Ctrl+K
+    function toggleSpotlight(force) {
+      const mod = document.getElementById('spotlight-modal');
+      const open = typeof force === 'boolean' ? force : mod.classList.contains('hidden');
+      closeAllPopups();
+      if (open) {
+        mod.classList.remove('hidden');
+        mod.classList.add('flex');
+        const inp = document.getElementById('spotlight-input');
+        inp.value = '';
+        inp.focus();
+        renderSpotlightResults('');
+      } else {
+        mod.classList.add('hidden');
+        mod.classList.remove('flex');
+      }
+    }
+
+    function renderSpotlightResults(q) {
+      const query = q.toLowerCase().trim();
+      const res = document.getElementById('spotlight-results');
+      const matchedApps = APPS.filter(a => a.name.toLowerCase().includes(query)).slice(0, 8);
+      const matchedFiles = vfs.files.filter(f => f.name.toLowerCase().includes(query)).slice(0, 4);
+
+      res.innerHTML = [
+        ...matchedApps.map(a => `
+          <button onclick="openApp('${a.id}'); toggleSpotlight(false)" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-sky-500/20 text-left transition">
+            <div class="w-7 h-7">${a.svg}</div>
+            <div><div class="text-xs font-bold">${a.name}</div><div class="text-[10px] opacity-60">Aplikace KraTIOr OS</div></div>
+          </button>
+        `),
+        ...matchedFiles.map(f => `
+          <button onclick="openFileInApp('${f.id}'); toggleSpotlight(false)" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-sky-500/20 text-left transition">
+            <span class="text-lg">📄</span>
+            <div><div class="text-xs font-bold">${f.name}</div><div class="text-[10px] opacity-60">Soubor ve složce ${f.folder}</div></div>
+          </button>
+        `)
+      ].join('') || `<div class="text-center text-xs opacity-60 py-4">Nic nenalezeno</div>`;
+    }
+
+    // Virtuální plochy 1, 2, 3
+    let currentVirtualDesktop = 1;
+    function switchDesktop(num) {
+      currentVirtualDesktop = num;
+      [1, 2, 3].forEach(n => {
+        const btn = document.getElementById(`vdesk-${n}`);
+        btn.className = n === num
+          ? 'px-2 py-1 rounded-lg text-[11px] font-bold bg-sky-500 text-slate-950 transition'
+          : 'px-2 py-1 rounded-lg text-[11px] font-bold opacity-70 hover:opacity-100 transition';
+      });
+      Object.values(openWindows).forEach(w => {
+        const el = document.getElementById(`win-${w.id}`);
+        if (el) el.style.display = w.desktop === num ? 'flex' : 'none';
+      });
+      renderTaskbar();
+      showToast(`Přepnuto na Virtuální plochu ${num}`);
+    }
+
+    // Přepínač úloh Alt+Tab / Task View
+    function toggleTaskView(force) {
+      const mod = document.getElementById('taskview-modal');
+      const open = typeof force === 'boolean' ? force : mod.classList.contains('hidden');
+      closeAllPopups();
+      if (open) {
+        const grid = document.getElementById('taskview-grid');
+        const wins = Object.values(openWindows);
+        grid.innerHTML = wins.length ? wins.map(w => `
+          <button onclick="switchDesktop(${w.desktop}); openApp('${w.id}'); toggleTaskView(false)" class="os-glass p-4 rounded-2xl hover:border-sky-400 flex flex-col items-center gap-2 transition">
+            <div class="w-12 h-12">${w.svg}</div>
+            <div class="text-xs font-bold">${w.name}</div>
+            <div class="text-[10px] px-2 py-0.5 rounded bg-sky-500/20 text-sky-300">Plocha P${w.desktop}</div>
+          </button>
+        `).join('') : `<div class="col-span-full text-center text-sm opacity-70">Žádná otevřená okna</div>`;
+        mod.classList.remove('hidden');
+        mod.classList.add('flex');
+      } else {
+        mod.classList.add('hidden');
+        mod.classList.remove('flex');
+      }
+    }
+
+    // Globální klávesové zkratky
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        toggleSpotlight();
+      } else if (e.altKey && e.key === 'Tab') {
+        e.preventDefault();
+        toggleTaskView();
+      } else if (e.key === 'Escape') {
+        closeAllPopups();
+        toggleSpotlight(false);
+        toggleTaskView(false);
+      }
+    });
+
+    document.addEventListener('mousedown', (e) => {
+      if (!e.target.closest('#start-menu') && !e.target.closest('#start-btn') &&
+          !e.target.closest('#quick-settings-panel') && !e.target.closest('#notif-panel') &&
+          !e.target.closest('#context-menu') && !e.target.closest('footer')) {
+        closeAllPopups();
+      }
+    });
+
+    /* ==========================================================================
+       9. POKROČILÝ SPRÁVCE OKEN (DRAG, RESIZE, SNAP, MIN/MAX, CLOSE)
+       ========================================================================== */
+    let topZ = 100;
+    let openWindows = {};
+
+    function openApp(appId, extraPayload = null) {
+      const app = APPS.find(a => a.id === appId);
+      if (!app) return;
+
+      if (openWindows[appId]) {
+        if (openWindows[appId].desktop !== currentVirtualDesktop) {
+          switchDesktop(openWindows[appId].desktop);
+        }
+        const winEl = document.getElementById(`win-${appId}`);
+        winEl.classList.remove('minimized');
+        openWindows[appId].minimized = false;
+        focusWindow(appId);
+        if (extraPayload && app.init) app.init(document.getElementById(`content-${appId}`), extraPayload);
+        return;
+      }
+
+      playSysSound('open');
+      topZ++;
+      const count = Object.keys(openWindows).length;
+      const w = Math.min(app.w, window.innerWidth - 20);
+      const h = Math.min(app.h, window.innerHeight - 76);
+      const left = Math.max(10, Math.min(window.innerWidth - w - 10, 80 + (count % 6) * 28));
+      const top = Math.max(10, Math.min(window.innerHeight - h - 66, 26 + (count % 6) * 24));
+
+      const winEl = document.createElement('div');
+      winEl.id = `win-${appId}`;
+      winEl.className = 'os-window pointer-events-auto absolute rounded-2xl flex flex-col overflow-hidden';
+      winEl.style.width = w + 'px';
+      winEl.style.height = h + 'px';
+      winEl.style.left = left + 'px';
+      winEl.style.top = top + 'px';
+      winEl.style.zIndex = topZ;
+
+      winEl.onmousedown = () => focusWindow(appId);
+
+      winEl.innerHTML = `
+        <div id="tb-${appId}" class="h-10 px-3 bg-black/30 border-b border-white/10 flex items-center justify-between cursor-move shrink-0">
+          <div class="flex items-center gap-2 overflow-hidden">
+            <div class="w-5 h-5 shrink-0">${app.svg}</div>
+            <span class="text-xs font-bold truncate">${app.name}</span>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button onclick="snapWindow('${appId}','left')" title="Přichytit vlevo" class="hidden sm:flex w-6 h-6 rounded-lg hover:bg-white/15 items-center justify-center text-[10px]">◧</button>
+            <button onclick="snapWindow('${appId}','right')" title="Přichytit vpravo" class="hidden sm:flex w-6 h-6 rounded-lg hover:bg-white/15 items-center justify-center text-[10px]">◨</button>
+            <button onclick="minimizeWindow('${appId}')" title="Minimalizovat" class="w-6 h-6 rounded-lg hover:bg-white/15 flex items-center justify-center text-xs">—</button>
+            <button onclick="maximizeWindow('${appId}')" title="Maximalizovat" class="w-6 h-6 rounded-lg hover:bg-white/15 flex items-center justify-center text-xs">□</button>
+            <button onclick="closeWindow('${appId}')" title="Zavřít" class="w-6 h-6 rounded-lg hover:bg-rose-500 flex items-center justify-center text-xs">✕</button>
+          </div>
+        </div>
+        <div id="content-${appId}" class="flex-1 overflow-hidden relative"></div>
+        <div class="resize-handle-r" data-dir="r"></div>
+        <div class="resize-handle-b" data-dir="b"></div>
+        <div class="resize-handle-br" data-dir="br"></div>
+      `;
+
+      document.getElementById('windows-container').appendChild(winEl);
+      openWindows[appId] = {
+        id: appId, name: app.name, svg: app.svg,
+        minimized: false, maximized: false, desktop: currentVirtualDesktop
+      };
+
+      setupWindowDragAndSnap(winEl, document.getElementById(`tb-${appId}`), appId);
+      setupWindowResize(winEl, appId);
+      app.init(document.getElementById(`content-${appId}`), extraPayload);
+      focusWindow(appId);
+      renderTaskbar(appId);
+    }
+
+    function focusWindow(appId) {
+      if (!openWindows[appId]) return;
+      topZ++;
+      const el = document.getElementById(`win-${appId}`);
+      if (el) el.style.zIndex = topZ;
+      renderTaskbar(appId);
+    }
+    function minimizeWindow(appId) {
+      const el = document.getElementById(`win-${appId}`);
+      if (el) { el.classList.add('minimized'); openWindows[appId].minimized = true; renderTaskbar(); }
+    }
+    function minimizeAllWindows() {
+      Object.keys(openWindows).forEach(id => minimizeWindow(id));
+    }
+    function maximizeWindow(appId) {
+      const el = document.getElementById(`win-${appId}`);
+      if (!el) return;
+      el.classList.remove('snapped-left', 'snapped-right');
+      openWindows[appId].maximized = !openWindows[appId].maximized;
+      el.classList.toggle('maximized', openWindows[appId].maximized);
+      window.dispatchEvent(new Event('resize'));
+    }
+    function snapWindow(appId, side) {
+      const el = document.getElementById(`win-${appId}`);
+      if (!el) return;
+      el.classList.remove('maximized', 'snapped-left', 'snapped-right');
+      openWindows[appId].maximized = false;
+      el.classList.add(side === 'left' ? 'snapped-left' : 'snapped-right');
+      window.dispatchEvent(new Event('resize'));
+    }
+    function closeWindow(appId) {
+      const el = document.getElementById(`win-${appId}`);
+      if (el) el.remove();
+      delete openWindows[appId];
+      renderTaskbar();
+      playSysSound('click');
+    }
+
+    function renderTaskbar(activeId = null) {
+      const tb = document.getElementById('taskbar-apps');
+      const list = Object.values(openWindows).filter(w => w.desktop === currentVirtualDesktop);
+      if (list.length === 0) {
+        tb.innerHTML = `<span class="text-[11px] opacity-60 pl-1 hidden sm:inline">Plocha P${currentVirtualDesktop} • Připraveno</span>`;
+        return;
+      }
+      tb.innerHTML = list.map(w => `
+        <button onclick="toggleTbWin('${w.id}')" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-semibold transition shrink-0 ${
+          activeId === w.id && !w.minimized ? 'bg-sky-500/25 border-sky-400/50' : 'bg-white/5 border-white/10 hover:bg-white/15'
+        }">
+          <div class="w-4 h-4">${w.svg}</div>
+          <span class="max-w-[95px] truncate">${w.name}</span>
+        </button>
+      `).join('');
+    }
+    function toggleTbWin(id) {
+      const w = openWindows[id];
+      if (!w) return;
+      const el = document.getElementById(`win-${id}`);
+      if (w.minimized) { el.classList.remove('minimized'); w.minimized = false; focusWindow(id); }
+      else minimizeWindow(id);
+    }
+
+    function setupWindowDragAndSnap(winEl, handle, appId) {
+      let dragging = false, sx, sy, il, it, pendingSnap = null;
+      const snapPreview = document.getElementById('snap-preview');
+
+      const start = (cx, cy) => {
+        dragging = true; sx = cx; sy = cy;
+        if (openWindows[appId].maximized || winEl.classList.contains('snapped-left') || winEl.classList.contains('snapped-right')) {
+          winEl.classList.remove('maximized', 'snapped-left', 'snapped-right');
+          openWindows[appId].maximized = false;
+        }
+        il = winEl.offsetLeft; it = winEl.offsetTop;
+        focusWindow(appId);
+      };
+
+      const move = (cx, cy) => {
+        if (!dragging) return;
+        winEl.style.left = Math.max(0, Math.min(window.innerWidth - 100, il + (cx - sx))) + 'px';
+        winEl.style.top = Math.max(0, Math.min(window.innerHeight - 90, it + (cy - sy))) + 'px';
+
+        // Window Snapping detekce u okrajů
+        if (cx < 18) {
+          pendingSnap = 'left';
+          snapPreview.style.cssText = 'display:block; left:0; top:0; width:50vw; height:calc(100vh - 56px);';
+        } else if (cx > window.innerWidth - 18) {
+          pendingSnap = 'right';
+          snapPreview.style.cssText = 'display:block; left:50vw; top:0; width:50vw; height:calc(100vh - 56px);';
+        } else if (cy < 12) {
+          pendingSnap = 'max';
+          snapPreview.style.cssText = 'display:block; left:0; top:0; width:100vw; height:calc(100vh - 56px);';
+        } else {
+          pendingSnap = null;
+          snapPreview.style.display = 'none';
+        }
+      };
+
+      const end = () => {
+        if (!dragging) return;
+        dragging = false;
+        snapPreview.style.display = 'none';
+        if (pendingSnap === 'left') snapWindow(appId, 'left');
+        else if (pendingSnap === 'right') snapWindow(appId, 'right');
+        else if (pendingSnap === 'max') maximizeWindow(appId);
+        pendingSnap = null;
+      };
+
+      handle.addEventListener('mousedown', e => { if (!e.target.closest('button')) start(e.clientX, e.clientY); });
+      window.addEventListener('mousemove', e => move(e.clientX, e.clientY));
+      window.addEventListener('mouseup', end);
+      handle.addEventListener('touchstart', e => { if (!e.target.closest('button')) start(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      window.addEventListener('touchmove', e => { if (dragging) move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+      window.addEventListener('touchend', end);
+    }
+
+    function setupWindowResize(winEl, appId) {
+      let resizing = false, dir = '', sx, sy, sw, sh;
+      winEl.querySelectorAll('[data-dir]').forEach(h => {
+        h.addEventListener('mousedown', e => {
+          e.stopPropagation();
+          resizing = true; dir = h.getAttribute('data-dir');
+          sx = e.clientX; sy = e.clientY;
+          sw = winEl.offsetWidth; sh = winEl.offsetHeight;
+          focusWindow(appId);
+        });
+      });
+      window.addEventListener('mousemove', e => {
+        if (!resizing) return;
+        if (dir.includes('r')) winEl.style.width = Math.max(300, sw + (e.clientX - sx)) + 'px';
+        if (dir.includes('b')) winEl.style.height = Math.max(240, sh + (e.clientY - sy)) + 'px';
+      });
+      window.addEventListener('mouseup', () => {
+        if (resizing) { resizing = false; window.dispatchEvent(new Event('resize')); }
+      });
+    }
+
+    function openFileInApp(fileId) {
+      const file = vfs.files.find(f => f.id === fileId);
+      if (!file) return;
+      if (file.type === 'image') openApp('gallery', file);
+      else openApp('notepad', file);
+    }
+
+    /* ==========================================================================
+       10. IMPLEMENTACE VŠECH 30 UNIKÁTNÍCH FUNKČNÍCH APLIKACÍ
+       ========================================================================== */
+
+    // 1. MINECRAFT (2D Sandbox se 7 bloky)
+    function initMinecraft(el) {
+      const blocks = [
+        { id: 'grass', name: 'Tráva', top: '#5CB85C', body: '#866043' },
+        { id: 'dirt', name: 'Hlína', top: '#866043', body: '#755339' },
+        { id: 'stone', name: 'Kámen', top: '#94A3B8', body: '#64748B' },
+        { id: 'wood', name: 'Dřevo', top: '#B45309', body: '#92400E' },
+        { id: 'diamond', name: 'Diamant', top: '#22D3EE', body: '#0891B2' },
+        { id: 'lava', name: 'Láva', top: '#F97316', body: '#DC2626' },
+        { id: 'water', name: 'Voda', top: '#38BDF8', body: '#0284C7' }
+      ];
+      let sel = blocks[0];
+      const cols = 16, rows = 9;
+      let grid = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => r === 6 ? 'grass' : r > 6 ? 'dirt' : (r === 5 && c === 4 ? 'wood' : (r === 4 && c === 4 ? 'diamond' : null))));
+
+      el.innerHTML = `
+        <div class="h-full flex flex-col bg-gradient-to-b from-sky-500/20 to-slate-950">
+          <div class="px-3 py-2 bg-black/30 border-b border-white/10 flex justify-between items-center text-xs">
+            <span class="text-emerald-400 font-bold">⛏️ Minecraft KraTIOr Sandbox</span>
+            <button id="mc-rst" class="px-2.5 py-1 rounded-lg bg-rose-500/25 text-rose-300 font-semibold">Reset světa</button>
+          </div>
+          <div class="flex-1 flex items-center justify-center p-2 overflow-auto">
+            <div id="mc-g" class="grid gap-0.5 bg-sky-950/50 p-2 rounded-xl border border-white/15" style="grid-template-columns:repeat(${cols},minmax(26px,34px))"></div>
+          </div>
+          <div id="mc-hb" class="p-2 bg-black/50 border-t border-white/10 flex justify-center gap-1.5 flex-wrap"></div>
+        </div>`;
+
+      const gEl = el.querySelector('#mc-g'), hbEl = el.querySelector('#mc-hb');
+      const render = () => {
+        hbEl.innerHTML = blocks.map(b => `
+          <button data-b="${b.id}" class="px-2.5 py-1 rounded-xl border text-[10px] font-bold flex flex-col items-center ${sel.id === b.id ? 'bg-white/20 border-emerald-400' : 'bg-white/5 border-white/10'}">
+            <div class="w-5 h-5 rounded-sm mb-0.5 overflow-hidden" style="background:${b.body}"><div class="h-1.5" style="background:${b.top}"></div></div>${b.name}
+          </button>`).join('') + `<button data-b="erase" class="px-2.5 py-1 rounded-xl border text-[10px] font-bold flex flex-col items-center ${sel.id === 'erase' ? 'bg-rose-500/30 border-rose-400' : 'bg-white/5 border-white/10'}"><div class="w-5 h-5 flex items-center justify-center text-rose-400">✕</div>Kopat</button>`;
+        hbEl.querySelectorAll('button').forEach(btn => btn.onclick = () => {
+          const id = btn.dataset.b;
+          sel = id === 'erase' ? { id: 'erase' } : blocks.find(x => x.id === id);
+          render();
+        });
+        gEl.innerHTML = '';
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+          const d = document.createElement('div');
+          const b = blocks.find(x => x.id === grid[r][c]);
+          d.className = 'aspect-square rounded-[3px] cursor-pointer border border-white/5 overflow-hidden';
+          if (b) { d.style.background = b.body; d.innerHTML = `<div class="h-2" style="background:${b.top}"></div>`; }
+          else d.style.background = 'rgba(255,255,255,0.03)';
+          d.onclick = () => { grid[r][c] = sel.id === 'erase' ? null : (grid[r][c] === sel.id ? null : sel.id); render(); };
+          d.oncontextmenu = e => { e.preventDefault(); grid[r][c] = null; render(); };
+          gEl.appendChild(d);
+        }
+      };
+      el.querySelector('#mc-rst').onclick = () => { grid = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, () => r === 6 ? 'grass' : r > 6 ? 'dirt' : null)); render(); };
+      render();
+    }
+
+    // 2. ROBLOX (KraTIOr Obby s levely)
+    function initRoblox(el) {
+      el.innerHTML = `
+        <div class="h-full flex flex-col bg-slate-950 text-white">
+          <div class="px-3 py-2 bg-slate-900 border-b border-white/10 flex justify-between items-center text-xs">
+            <span class="font-bold">ROBLOX • Mega Obby</span>
+            <div class="flex items-center gap-3">
+              <span class="text-amber-400 font-bold">Level: <b id="rbx-lvl">1</b></span>
+              <span class="text-emerald-400 font-bold">Skóre: <b id="rbx-sc">0</b></span>
+              <button id="rbx-rst" class="px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-bold">Restart</button>
+            </div>
+          </div>
+          <div class="flex-1 p-2 relative"><canvas id="rbx-c" class="w-full h-full rounded-xl bg-indigo-950/60 border border-white/10"></canvas></div>
+        </div>`;
+      const c = el.querySelector('#rbx-c'), ctx = c.getContext('2d');
+      let score = 0, over = false, py = 150, vy = 0, grounded = false, obs = [], frame = 0, aid;
+      const jump = () => { if (over) { score = 0; over = false; obs = []; frame = 0; return; } if (grounded) { vy = -11.5; grounded = false; } };
+      c.onmousedown = jump;
+      el.querySelector('#rbx-rst').onclick = () => { score = 0; over = false; obs = []; frame = 0; };
+      const kh = e => { if (e.code === 'Space' && document.getElementById('win-roblox')) { e.preventDefault(); jump(); } };
+      window.addEventListener('keydown', kh);
+      function loop() {
+        if (!document.getElementById('win-roblox')) { cancelAnimationFrame(aid); window.removeEventListener('keydown', kh); return; }
+        c.width = c.clientWidth; c.height = c.clientHeight;
+        const gy = c.height - 36;
+        ctx.clearRect(0, 0, c.width, c.height);
+        ctx.fillStyle = '#1e293b'; ctx.fillRect(0, gy, c.width, 36);
+        ctx.fillStyle = '#38bdf8'; ctx.fillRect(0, gy, c.width, 3);
+        const lvl = Math.floor(score / 5) + 1;
+        el.querySelector('#rbx-lvl').textContent = lvl;
+        el.querySelector('#rbx-sc').textContent = score;
+        if (!over) {
+          frame++; vy += 0.6; py += vy;
+          if (py + 28 >= gy) { py = gy - 28; vy = 0; grounded = true; }
+          if (frame % Math.max(45, 85 - lvl * 5) === 0) obs.push({ x: c.width + 10, w: 22, h: 28 + Math.random() * 20 });
+          for (let i = obs.length - 1; i >= 0; i--) {
+            obs[i].x -= (5 + lvl * 0.6);
+            if (55 < obs[i].x + obs[i].w && 83 > obs[i].x && py + 28 > gy - obs[i].h) over = true;
+            if (obs[i].x + obs[i].w < 0) { obs.splice(i, 1); score++; }
+          }
+        }
+        obs.forEach(o => { ctx.fillStyle = '#f43f5e'; ctx.fillRect(o.x, gy - o.h, o.w, o.h); });
+        ctx.fillStyle = '#facc15'; ctx.fillRect(55, py, 28, 28);
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(72, py + 7, 3, 4); ctx.fillRect(78, py + 7, 3, 4);
+        if (over) {
+          ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fillRect(0, 0, c.width, c.height);
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 20px Inter'; ctx.textAlign = 'center';
+          ctx.fillText('OOF! Spadl jsi do lávy • Skóre: ' + score, c.width / 2, c.height / 2);
+        }
+        aid = requestAnimationFrame(loop);
+      }
+      loop();
+    }
+
+    // 3. SKETCHBOOK (Štětec, sprej, tvary, guma, uložení do Galerie)
+    function initSketchbook(el) {
+      const cols = ['#0f172a', '#ef4444', '#f97316', '#facc15', '#22c55e', '#38bdf8', '#8b5cf6', '#ec4899', '#ffffff'];
+      let color = '#0f172a', size = 5, tool = 'brush', drawing = false, sx = 0, sy = 0, snapImg = null;
+      el.innerHTML = `
+        <div class="h-full flex flex-col bg-slate-900 text-white">
+          <div class="px-3 py-2 bg-slate-800 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-1" id="sb-pal"></div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <select id="sb-tool" class="bg-slate-900 border border-white/15 rounded-lg px-2 py-1">
+                <option value="brush">🖌️ Štětec</option>
+                <option value="spray">💨 Sprej</option>
+                <option value="line">📏 Čára</option>
+                <option value="rect">⬜ Obdélník</option>
+                <option value="circle">⭕ Kruh</option>
+                <option value="eraser">🧽 Guma</option>
+              </select>
+              <input id="sb-sz" type="range" min="2" max="30" value="5" class="w-16 accent-orange-500">
+              <button id="sb-clr" class="px-2 py-1 rounded-lg bg-rose-500/25 text-rose-300">Smazat</button>
+              <button id="sb-gal" class="px-2 py-1 rounded-lg bg-emerald-500/25 text-emerald-300">Do Galerie</button>
+              <button id="sb-dl" class="px-2 py-1 rounded-lg bg-orange-500 font-bold">PNG</button>
+            </div>
+          </div>
+          <div class="flex-1 p-2 bg-slate-950"><canvas id="sb-c" class="w-full h-full bg-white rounded-xl cursor-crosshair touch-none"></canvas></div>
+        </div>`;
+      const c = el.querySelector('#sb-c'), ctx = c.getContext('2d'), pal = el.querySelector('#sb-pal');
+      pal.innerHTML = cols.map(cl => `<button data-c="${cl}" class="w-5 h-5 rounded-full border border-slate-500" style="background:${cl}"></button>`).join('');
+      pal.querySelectorAll('button').forEach(b => b.onclick = () => { color = b.dataset.c; if (tool === 'eraser') { tool = 'brush'; el.querySelector('#sb-tool').value = 'brush'; } });
+      el.querySelector('#sb-tool').onchange = e => tool = e.target.value;
+      el.querySelector('#sb-sz').oninput = e => size = +e.target.value;
+
+      setTimeout(() => { c.width = c.clientWidth; c.height = c.clientHeight; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); }, 40);
+      const pos = e => { const r = c.getBoundingClientRect(); const t = e.touches ? e.touches[0] : e; return { x: t.clientX - r.left, y: t.clientY - r.top }; };
+
+      c.onmousedown = e => {
+        drawing = true; const p = pos(e); sx = p.x; sy = p.y;
+        snapImg = ctx.getImageData(0, 0, c.width, c.height);
+        ctx.beginPath(); ctx.moveTo(sx, sy);
+      };
+      c.onmousemove = e => {
+        if (!drawing) return;
+        const p = pos(e);
+        ctx.lineWidth = size; ctx.lineCap = 'round'; ctx.strokeStyle = tool === 'eraser' ? '#fff' : color; ctx.fillStyle = color;
+        if (tool === 'brush' || tool === 'eraser') { ctx.lineTo(p.x, p.y); ctx.stroke(); }
+        else if (tool === 'spray') {
+          for (let i = 0; i < 18; i++) {
+            const ox = (Math.random() - 0.5) * size * 3, oy = (Math.random() - 0.5) * size * 3;
+            ctx.fillRect(p.x + ox, p.y + oy, 1.5, 1.5);
+          }
+        } else {
+          ctx.putImageData(snapImg, 0, 0);
+          ctx.beginPath();
+          if (tool === 'line') { ctx.moveTo(sx, sy); ctx.lineTo(p.x, p.y); ctx.stroke(); }
+          else if (tool === 'rect') ctx.strokeRect(sx, sy, p.x - sx, p.y - sy);
+          else if (tool === 'circle') { const r = Math.hypot(p.x - sx, p.y - sy); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.stroke(); }
+        }
+      };
+      window.addEventListener('mouseup', () => drawing = false);
+      el.querySelector('#sb-clr').onclick = () => { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); };
+      el.querySelector('#sb-gal').onclick = () => {
+        const name = 'Kresba_' + (vfs.files.length + 1) + '.png';
+        vfs.files.push({ id: 'f' + Date.now(), name, folder: 'Obrázky', type: 'image', content: c.toDataURL('image/png'), date: new Date().toLocaleDateString('cs-CZ') });
+        saveVFS();
+        pushNotification('Sketchbook', `Uloženo do Galerie jako "${name}"`);
+      };
+      el.querySelector('#sb-dl').onclick = () => { const a = document.createElement('a'); a.download = 'kratior-art.png'; a.href = c.toDataURL(); a.click(); };
+    }
+
+    // 4. PRŮZKUMNÍK SOUBORŮ (Sdílený VFS)
+    function initExplorer(el) {
+      let curFolder = 'Dokumenty';
+      el.innerHTML = `
+        <div class="h-full flex bg-slate-950/70 text-xs">
+          <div class="w-40 bg-black/30 border-r border-white/10 p-2.5 flex flex-col gap-1" id="exp-side"></div>
+          <div class="flex-1 flex flex-col">
+            <div class="px-3 py-2 border-b border-white/10 flex items-center justify-between bg-black/20">
+              <span id="exp-path" class="font-bold text-sky-400">KraTIOr:/Dokumenty</span>
+              <div class="flex gap-1.5">
+                <button id="exp-newf" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 font-semibold">+ Soubor</button>
+                <button id="exp-newd" class="px-2.5 py-1 rounded-lg bg-white/10 font-semibold">+ Složka</button>
+              </div>
+            </div>
+            <div id="exp-files" class="flex-1 p-3 grid grid-cols-2 sm:grid-cols-4 gap-2.5 overflow-y-auto content-start"></div>
+          </div>
+        </div>`;
+
+      const render = () => {
+        el.querySelector('#exp-path').textContent = `KraTIOr:/${curFolder}`;
+        el.querySelector('#exp-side').innerHTML = vfs.folders.map(f => `
+          <button data-f="${f}" class="text-left px-2.5 py-2 rounded-xl font-semibold transition ${curFolder === f ? 'bg-sky-500 text-slate-950' : 'hover:bg-white/10'}">📁 ${f}</button>
+        `).join('') + `<button onclick="openApp('trash')" class="mt-auto text-left px-2.5 py-2 rounded-xl hover:bg-rose-500/20 text-rose-300 font-semibold">🗑️ Koš (${vfs.trash.length})</button>`;
+
+        el.querySelectorAll('#exp-side button[data-f]').forEach(b => b.onclick = () => { curFolder = b.dataset.f; render(); });
+
+        const list = vfs.files.filter(f => f.folder === curFolder);
+        el.querySelector('#exp-files').innerHTML = list.map(f => `
+          <div class="p-2.5 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 flex flex-col justify-between group">
+            <div onclick="openFileInApp('${f.id}')" class="cursor-pointer">
+              <div class="text-2xl mb-1">${f.type === 'image' ? '🖼️' : '📄'}</div>
+              <div class="font-bold truncate">${f.name}</div>
+              <div class="text-[10px] opacity-60">${f.date}</div>
+            </div>
+            <button data-del="${f.id}" class="mt-2 text-[10px] text-rose-400 hover:underline self-end">Smazat</button>
+          </div>
+        `).join('') || `<div class="col-span-full text-center opacity-50 py-10">Tato složka je prázdná</div>`;
+
+        el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+          const idx = vfs.files.findIndex(x => x.id === b.dataset.del);
+          if (idx > -1) {
+            const [rem] = vfs.files.splice(idx, 1);
+            vfs.trash.push(rem);
+            saveVFS(); render();
+            showToast(`Přesunuto do Koše: ${rem.name}`);
+          }
+        });
+      };
+
+      el.querySelector('#exp-newf').onclick = () => {
+        const name = `Soubor_${vfs.files.length + 1}.txt`;
+        vfs.files.push({ id: 'f' + Date.now(), name, folder: curFolder, type: 'text', content: 'Obsah souboru...', date: new Date().toLocaleDateString('cs-CZ') });
+        saveVFS(); render();
+      };
+      el.querySelector('#exp-newd').onclick = () => {
+        const name = `Složka_${vfs.folders.length + 1}`;
+        vfs.folders.push(name); saveVFS(); render();
+      };
+      render();
+    }
+
+    // 5. TERMINÁL / KRA-TI-OR SHELL
+    function initTerminal(el) {
+      let cwd = 'Dokumenty';
+      el.innerHTML = `
+        <div class="h-full flex flex-col bg-[#050811] text-emerald-400 font-mono-code text-xs p-3">
+          <div id="term-out" class="flex-1 overflow-y-auto space-y-1 selectable-text">
+            <div class="text-sky-400 font-bold">KraTIOr Shell [Verze 3.0.26] • Napište 'help' pro seznam příkazů.</div>
+          </div>
+          <div class="flex items-center gap-2 pt-2 border-t border-white/10">
+            <span id="term-prompt" class="text-sky-400 font-bold">uzivatel@kratior:/${cwd}$</span>
+            <input id="term-in" type="text" autofocus class="flex-1 bg-transparent text-white focus:outline-none selectable-text" />
+          </div>
+        </div>`;
+      const out = el.querySelector('#term-out'), inp = el.querySelector('#term-in'), prm = el.querySelector('#term-prompt');
+      const print = (txt, cls = '') => { out.innerHTML += `<div class="${cls}">${txt}</div>`; out.scrollTop = out.scrollHeight; };
+
+      inp.onkeydown = e => {
+        if (e.key !== 'Enter') return;
+        const raw = inp.value.trim(); inp.value = '';
+        if (!raw) return;
+        print(`<span class="text-slate-400">${prm.textContent}</span> ${raw}`);
+        const [cmd, ...args] = raw.split(' ');
+        const arg = args.join(' ');
+
+        switch (cmd.toLowerCase()) {
+          case 'help':
+            print('Příkazy: help, ls, cd [složka], mkdir [název], touch [soubor], cat [soubor], rm [soubor], sysinfo, date, whoami, calc [výraz], clear', 'text-amber-300');
+            break;
+          case 'ls':
+            const dirs = vfs.folders.map(f => `[DIR] ${f}`).join('  ');
+            const files = vfs.files.filter(f => f.folder === cwd).map(f => f.name).join('  ');
+            print(`${dirs}<br>${files || '(žádné soubory)'}`);
+            break;
+          case 'cd':
+            if (vfs.folders.includes(arg)) { cwd = arg; prm.textContent = `uzivatel@kratior:/${cwd}$`; }
+            else print(`Složka '${arg}' nenalezena. Dostupné: ${vfs.folders.join(', ')}`, 'text-rose-400');
+            break;
+          case 'mkdir':
+            if (arg) { vfs.folders.push(arg); saveVFS(); print(`Složka '${arg}' vytvořena.`); }
+            break;
+          case 'touch':
+            if (arg) { vfs.files.push({ id: 'f' + Date.now(), name: arg, folder: cwd, type: 'text', content: '', date: new Date().toLocaleDateString('cs-CZ') }); saveVFS(); print(`Soubor '${arg}' vytvořen.`); }
+            break;
+          case 'cat':
+            const f = vfs.files.find(x => x.folder === cwd && x.name === arg);
+            print(f ? f.content.replace(/\n/g, '<br>') : `Soubor '${arg}' nenalezen.`, f ? 'text-white' : 'text-rose-400');
+            break;
+          case 'rm':
+            const idx = vfs.files.findIndex(x => x.folder === cwd && x.name === arg);
+            if (idx > -1) { vfs.trash.push(vfs.files.splice(idx, 1)[0]); saveVFS(); print(`Soubor '${arg}' přesunut do Koše.`); }
+            else print('Soubor nenalezen.', 'text-rose-400');
+            break;
+          case 'sysinfo':
+            print('OS: KraTIOr OS v3.0 Ultimate | Jádro: KraTIOr-WebKernel 6.8 | Architektura: WebAssembly/JS64 | Aplikace: 30', 'text-sky-300');
+            break;
+          case 'date': print(new Date().toString()); break;
+          case 'whoami': print('uzivatel@kratior (Správce systému)'); break;
+          case 'calc':
+            try { print('= ' + Function('"use strict";return (' + arg.replace(/[^0-9+\-*/().]/g, '') + ')')()); }
+            catch { print('Chybný matematický výraz', 'text-rose-400'); }
+            break;
+          case 'clear': out.innerHTML = ''; break;
+          default: print(`Neznámý příkaz: ${cmd}. Zadejte 'help'.`, 'text-rose-400');
+        }
+      };
+    }
+
+    // 6. POZNÁMKOVÝ BLOK
+    function initNotepad(el, fileObj = null) {
+      let currentFile = fileObj;
+      el.innerHTML = `
+        <div class="h-full flex flex-col bg-slate-900 text-white">
+          <div class="px-3 py-2 bg-black/30 border-b border-white/10 flex items-center justify-between gap-2 text-xs">
+            <input id="np-title" type="text" value="${currentFile ? currentFile.name : 'Novy_dokument.txt'}" class="bg-white/10 border border-white/15 rounded-lg px-2.5 py-1 font-semibold w-48 focus:outline-none selectable-text">
+            <div class="flex gap-1.5">
+              <button id="np-save" class="px-3 py-1 rounded-lg bg-sky-500 text-slate-950 font-bold">💾 Uložit do VFS</button>
+              <button id="np-copy" class="px-2.5 py-1 rounded-lg bg-white/10">📋 Kopírovat</button>
+            </div>
+          </div>
+          <textarea id="np-area" class="flex-1 p-4 bg-slate-950/80 text-sm leading-relaxed focus:outline-none resize-none selectable-text" placeholder="Začněte psát...">${currentFile ? currentFile.content : ''}</textarea>
+          <div id="np-stat" class="px-3 py-1.5 bg-black/40 border-t border-white/10 text-[11px] opacity-75">0 znaků • 0 slov</div>
+        </div>`;
+      const area = el.querySelector('#np-area'), titleInp = el.querySelector('#np-title'), stat = el.querySelector('#np-stat');
+      const upd = () => {
+        const t = area.value;
+        const words = t.trim() ? t.trim().split(/\s+/).length : 0;
+        stat.textContent = `${t.length} znaků • ${words} slov • Složka: ${currentFile ? currentFile.folder : 'Dokumenty'}`;
+      };
+      area.oninput = upd; upd();
+      el.querySelector('#np-save').onclick = () => {
+        const name = titleInp.value.trim() || 'Dokument.txt';
+        if (currentFile) { currentFile.name = name; currentFile.content = area.value; }
+        else {
+          currentFile = { id: 'f' + Date.now(), name, folder: 'Dokumenty', type: 'text', content: area.value, date: new Date().toLocaleDateString('cs-CZ') };
+          vfs.files.push(currentFile);
+        }
+        saveVFS();
+        pushNotification('Poznámkový blok', `Soubor "${name}" byl uložen.`);
+      };
+      el.querySelector('#np-copy').onclick = () => copyToOSClipboard(area.value);
+    }
+
+    // 7. WEBOVÝ PROHLÍŽEČ KRA-TI-OR NET
+    function initBrowser(el) {
+      const pages = {
+        'kratior://home': `<div class="p-6 text-center max-w-xl mx-auto"><h2 class="text-3xl font-black bg-gradient-to-r from-sky-400 to-teal-300 bg-clip-text text-transparent mb-2">KraTIOr Net</h2><p class="text-xs opacity-75 mb-6">Rychlý vestavěný prohlížeč operačního systému KraTIOr OS</p><div class="grid grid-cols-2 gap-3 text-left"><div data-url="kratior://wiki" class="p-4 rounded-2xl bg-white/10 hover:bg-white/20 cursor-pointer"><div class="font-bold text-sky-400">📘 KraTIOr Wiki</div><div class="text-[11px] opacity-75">Dokumentace systému a zkratek</div></div><div data-url="kratior://news" class="p-4 rounded-2xl bg-white/10 hover:bg-white/20 cursor-pointer"><div class="font-bold text-emerald-400">📰 Tech Zprávy</div><div class="text-[11px] opacity-75">Novinky ze světa technologií</div></div></div></div>`,
+        'kratior://wiki': `<div class="p-6 max-w-2xl mx-auto space-y-3"><h2 class="text-xl font-bold text-sky-400">📘 KraTIOr OS Wiki</h2><p class="text-xs leading-relaxed">KraTIOr OS podporuje 3 virtuální plochy (P1–P3), přichytávání oken tažením k levému nebo pravému okraji obrazovky, sdílený souborový systém i globální vyhledávání <b>Ctrl+K</b>.</p></div>`,
+        'kratior://news': `<div class="p-6 max-w-2xl mx-auto space-y-3"><h2 class="text-xl font-bold text-emerald-400">📰 KraTIOr Tech Zprávy</h2><div class="p-3 rounded-xl bg-white/5"><div class="font-bold">KraTIOr OS v3.0 překonal hranici 30 aplikací!</div><div class="text-xs opacity-75 mt-1">Uživatelé nyní mohou hrát Minecraft, Roblox, Tetris, 2048 nebo tvořit v HTML Studiu přímo v prohlížeči.</div></div></div>`
+      };
+      el.innerHTML = `
+        <div class="h-full flex flex-col bg-slate-900">
+          <div class="p-2 bg-black/40 border-b border-white/10 flex items-center gap-2 text-xs">
+            <button data-url="kratior://home" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20">🏠</button>
+            <button data-url="kratior://wiki" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20">Wiki</button>
+            <button data-url="kratior://news" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20">Zprávy</button>
+            <input id="br-url" type="text" value="kratior://home" class="flex-1 bg-slate-950 border border-white/15 rounded-xl px-3 py-1.5 focus:outline-none selectable-text">
+            <button id="br-go" class="px-3 py-1.5 rounded-xl bg-sky-500 text-slate-950 font-bold">Přejít</button>
+          </div>
+          <div id="br-view" class="flex-1 overflow-y-auto bg-slate-950/70"></div>
+        </div>`;
+      const view = el.querySelector('#br-view'), inp = el.querySelector('#br-url');
+      const nav = url => {
+        inp.value = url;
+        view.innerHTML = pages[url] || `<div class="p-8 text-center"><div class="text-lg font-bold mb-2">Výsledky hledání pro: "${url}"</div><p class="text-xs opacity-70">Zkuste otevřít kratior://home, kratior://wiki nebo kratior://news</p></div>`;
+        view.querySelectorAll('[data-url]').forEach(b => b.onclick = () => nav(b.dataset.url));
+      };
+      el.querySelectorAll('[data-url]').forEach(b => b.onclick = () => nav(b.dataset.url));
+      el.querySelector('#br-go').onclick = () => nav(inp.value.trim());
+      inp.onkeydown = e => { if (e.key === 'Enter') nav(inp.value.trim()); };
+      nav('kratior://home');
+    }
+
+    // 8. KALKULAČKA
+    function initCalculator(el) {
+      let expr = '';
+      const btns = ['C', '(', ')', '/', '7', '8', '9', '*', '4', '5', '6', '-', '1', '2', '3', '+', '0', '.', '√', '='];
+      el.innerHTML = `
+        <div class="h-full flex flex-col p-3 bg-slate-950">
+          <div id="calc-disp" class="h-16 mb-3 px-4 rounded-2xl bg-black/50 border border-white/10 flex items-center justify-end text-2xl font-extrabold overflow-x-auto">0</div>
+          <div id="calc-grid" class="flex-1 grid grid-cols-4 gap-2"></div>
+        </div>`;
+      const disp = el.querySelector('#calc-disp'), grid = el.querySelector('#calc-grid');
+      grid.innerHTML = btns.map(b => `<button class="rounded-xl font-bold text-base transition ${b === '=' ? 'bg-sky-500 text-slate-950' : 'bg-white/10 hover:bg-white/20'}">${b}</button>`).join('');
+      grid.querySelectorAll('button').forEach(btn => btn.onclick = () => {
+        const v = btn.textContent;
+        if (v === 'C') expr = '';
+        else if (v === '√') { try { expr = String(Math.sqrt(eval(expr || '0'))); } catch { expr = 'Chyba'; } }
+        else if (v === '=') { try { expr = String(Function('"use strict";return (' + expr + ')')()); } catch { expr = 'Chyba'; } }
+        else expr += v;
+        disp.textContent = expr || '0';
+      });
+    }
+
+    // 9. NASTAVENÍ SYSTÉMU
+    function initSettings(el) {
+      const accents = ['#38bdf8', '#818cf8', '#2dd4bf', '#f43f5e', '#f59e0b', '#a855f7'];
+      el.innerHTML = `
+        <div class="h-full p-5 overflow-y-auto bg-slate-950/80 space-y-5 text-xs">
+          <div>
+            <h3 class="text-sm font-bold text-sky-400 mb-2">🖼️ Tapeta pracovní plochy</h3>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="setWallpaper('wp-nebula')" class="p-2.5 rounded-xl bg-indigo-950 border border-white/15 font-semibold">KraTIOr Nebula</button>
+              <button onclick="setWallpaper('wp-cyber')" class="p-2.5 rounded-xl bg-fuchsia-950 border border-white/15 font-semibold">Cyber Neon</button>
+              <button onclick="setWallpaper('wp-emerald')" class="p-2.5 rounded-xl bg-emerald-950 border border-white/15 font-semibold">Smaragd</button>
+              <button onclick="setWallpaper('wp-sunset')" class="p-2.5 rounded-xl bg-orange-950 border border-white/15 font-semibold">Západ slunce</button>
+              <button onclick="setWallpaper('wp-daylight')" class="p-2.5 rounded-xl bg-sky-200 text-slate-900 font-semibold">Denní obloha</button>
+              <button onclick="setWallpaper('wp-particles')" class="p-2.5 rounded-xl bg-slate-900 border border-sky-400/40 font-semibold">✨ Živé částice</button>
+            </div>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-sky-400 mb-2">🎨 Motiv a Akcentní barva</h3>
+            <div class="flex items-center gap-3 flex-wrap">
+              <button onclick="toggleLightDarkTheme()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 font-bold">🌓 Přepnout Tmavý / Světlý režim</button>
+              <div class="flex gap-2" id="set-accents"></div>
+            </div>
+          </div>
+          <div class="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1">
+            <div class="font-bold text-sm">O systému KraTIOr OS</div>
+            <div class="opacity-75">Verze: 3.0 Ultimate Edition (Čeština)</div>
+            <div class="opacity-75">Nainstalované aplikace: 30 • Systémové moduly: 21</div>
+          </div>
+        </div>`;
+      const accEl = el.querySelector('#set-accents');
+      accEl.innerHTML = accents.map(c => `<button class="w-7 h-7 rounded-full border-2 border-white/30" style="background:${c}"></button>`).join('');
+      accEl.querySelectorAll('button').forEach((b, i) => b.onclick = () => {
+        document.documentElement.style.setProperty('--accent', accents[i]);
+        showToast('Akcentní barva systému aktualizována');
+      });
+    }
+
+    // 10. SPRÁVCE ÚLOH (Živý graf + Ukončování aplikací)
+    function initTaskManager(el) {
+      el.innerHTML = `
+        <div class="h-full flex flex-col p-4 bg-slate-950 text-xs">
+          <div class="mb-3">
+            <div class="flex justify-between font-bold mb-1"><span>Využití procesoru KraTIOr Quantum</span><span id="tm-cpu" class="text-emerald-400">22%</span></div>
+            <canvas id="tm-graph" class="w-full h-24 rounded-xl bg-black/50 border border-white/10"></canvas>
+          </div>
+          <div class="font-bold mb-2">Spuštěné procesy (<span id="tm-cnt">0</span>)</div>
+          <div id="tm-list" class="flex-1 overflow-y-auto space-y-1.5"></div>
+        </div>`;
+      const c = el.querySelector('#tm-graph'), ctx = c.getContext('2d');
+      const hist = Array(40).fill(20);
+      const timer = setInterval(() => {
+        if (!document.getElementById('win-taskmgr')) { clearInterval(timer); return; }
+        const wins = Object.values(openWindows);
+        const val = Math.min(95, 10 + wins.length * 11 + Math.floor(Math.random() * 14));
+        hist.push(val); hist.shift();
+        el.querySelector('#tm-cpu').textContent = val + '%';
+        el.querySelector('#tm-cnt').textContent = wins.length;
+        c.width = c.clientWidth; c.height = c.clientHeight;
+        ctx.clearRect(0, 0, c.width, c.height);
+        ctx.strokeStyle = '#34d399'; ctx.lineWidth = 2.5; ctx.beginPath();
+        hist.forEach((v, i) => {
+          const x = (i / (hist.length - 1)) * c.width;
+          const y = c.height - (v / 100) * c.height;
+          i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+        el.querySelector('#tm-list').innerHTML = wins.map(w => `
+          <div class="flex items-center justify-between p-2 rounded-xl bg-white/5 border border-white/10">
+            <div class="flex items-center gap-2"><div class="w-4 h-4">${w.svg}</div><b>${w.name}</b></div>
+            <button onclick="closeWindow('${w.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/25 text-rose-300 font-bold">Ukončit úlohu</button>
+          </div>
+        `).join('');
+      }, 900);
+    }
+
+    // 11. HUDEBNÍ PŘEHRÁVAČ & SYNTÉZÁTOR
+    function initMusicPlayer(el) {
+      const tracks = [
+        { name: 'KraTIOr Cyber Horizon', notes: [261.6, 329.6, 392.0, 523.3] },
+        { name: 'Deep Space Nebula', notes: [220.0, 261.6, 329.6, 440.0] },
+        { name: 'Neon Synthwave Drive', notes: [293.7, 349.2, 440.0, 587.3] }
+      ];
+      let cur = 0, playing = false, step = 0, iv = null;
+      el.innerHTML = `
+        <div class="h-full flex flex-col items-center justify-between p-5 bg-gradient-to-b from-purple-950/60 to-slate-950 text-center">
+          <div class="w-24 h-24 rounded-3xl bg-gradient-to-tr from-purple-500 to-sky-400 flex items-center justify-center text-4xl shadow-xl">🎵</div>
+          <div>
+            <div id="mp-title" class="text-lg font-extrabold">${tracks[0].name}</div>
+            <div class="text-xs opacity-70">KraTIOr WebAudio Synth Engine</div>
+          </div>
+          <div id="mp-bars" class="flex items-end justify-center gap-1.5 h-16 w-full max-w-xs">
+            ${Array(12).fill(0).map(() => `<div class="w-2.5 bg-sky-400 rounded-t transition-all duration-150" style="height:15%"></div>`).join('')}
+          </div>
+          <div class="flex items-center gap-3">
+            <button id="mp-prev" class="px-3 py-2 rounded-xl bg-white/10">⏮️</button>
+            <button id="mp-play" class="px-5 py-2.5 rounded-2xl bg-sky-500 text-slate-950 font-extrabold">▶️ Přehrát</button>
+            <button id="mp-next" class="px-3 py-2 rounded-xl bg-white/10">⏭️</button>
+          </div>
+        </div>`;
+      const bars = el.querySelectorAll('#mp-bars div');
+      const toggle = () => {
+        playing = !playing;
+        el.querySelector('#mp-play').textContent = playing ? '⏸️ Pauza' : '▶️ Přehrát';
+        if (playing) {
+          iv = setInterval(() => {
+            if (!document.getElementById('win-music')) { clearInterval(iv); return; }
+            const freq = tracks[cur].notes[step % 4];
+            step++;
+            try {
+              if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+              const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+              o.type = 'triangle'; o.frequency.value = freq;
+              g.gain.setValueAtTime(0.06 * systemVolume, audioCtx.currentTime);
+              g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+              o.connect(g); g.connect(audioCtx.destination);
+              o.start(); o.stop(audioCtx.currentTime + 0.35);
+            } catch (e) {}
+            bars.forEach(b => b.style.height = (15 + Math.random() * 85) + '%');
+          }, 420);
+        } else { clearInterval(iv); }
+      };
+      el.querySelector('#mp-play').onclick = toggle;
+      el.querySelector('#mp-next').onclick = () => { cur = (cur + 1) % tracks.length; el.querySelector('#mp-title').textContent = tracks[cur].name; };
+      el.querySelector('#mp-prev').onclick = () => { cur = (cur - 1 + tracks.length) % tracks.length; el.querySelector('#mp-title').textContent = tracks[cur].name; };
+    }
+
+    // 12. PIANO SYNTH
+    function initPiano(el) {
+      const notes = [
+        { n: 'C4', f: 261.63 }, { n: 'D4', f: 293.66 }, { n: 'E4', f: 329.63 }, { n: 'F4', f: 349.23 },
+        { n: 'G4', f: 392.00 }, { n: 'A4', f: 440.00 }, { n: 'B4', f: 493.88 }, { n: 'C5', f: 523.25 }
+      ];
+      let wave = 'sine';
+      el.innerHTML = `
+        <div class="h-full flex flex-col p-4 bg-slate-950">
+          <div class="flex justify-between items-center mb-3 text-xs">
+            <span class="font-bold text-sky-400">🎹 Interaktivní Piano Studio</span>
+            <select id="pn-wave" class="bg-slate-800 border border-white/15 rounded-lg px-2 py-1">
+              <option value="sine">Klasické Piano (Sine)</option>
+              <option value="triangle">Měkký Synth (Triangle)</option>
+              <option value="square">8-Bit Retro (Square)</option>
+            </select>
+          </div>
+          <div id="pn-keys" class="flex-1 grid grid-cols-8 gap-1.5"></div>
+        </div>`;
+      el.querySelector('#pn-wave').onchange = e => wave = e.target.value;
+      const keys = el.querySelector('#pn-keys');
+      keys.innerHTML = notes.map(k => `<button data-f="${k.f}" class="bg-white hover:bg-sky-100 active:bg-sky-400 text-slate-900 rounded-b-2xl font-extrabold flex items-end justify-center pb-4 shadow-lg transition">${k.n}</button>`).join('');
+      keys.querySelectorAll('button').forEach(b => b.onmousedown = () => {
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = wave; o.frequency.value = +b.dataset.f;
+          g.gain.setValueAtTime(0.12 * systemVolume, audioCtx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.55);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(); o.stop(audioCtx.currentTime + 0.55);
+        } catch (e) {}
+      });
+    }
+
+    // 13. KALENDÁŘ A PLÁNOVAČ
+    function initCalendar(el) {
+      let events = JSON.parse(localStorage.getItem('kratior_cal_events')) || [{ day: 26, text: 'Spuštění KraTIOr OS v3.0' }];
+      el.innerHTML = `
+        <div class="h-full flex flex-col p-4 bg-slate-950 text-xs">
+          <div class="flex justify-between items-center mb-3">
+            <span class="text-base font-extrabold text-sky-400">Listopad 2026</span>
+            <div class="flex gap-1.5">
+              <input id="cal-day" type="number" min="1" max="30" value="26" class="w-14 bg-white/10 rounded-lg px-2 py-1">
+              <input id="cal-txt" type="text" placeholder="Událost..." class="bg-white/10 rounded-lg px-2 py-1 selectable-text">
+              <button id="cal-add" class="px-3 py-1 rounded-lg bg-sky-500 text-slate-950 font-bold">+ Přidat</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-7 gap-1 text-center font-bold opacity-60 mb-1"><div>Po</div><div>Út</div><div>St</div><div>Čt</div><div>Pá</div><div>So</div><div>Ne</div></div>
+          <div id="cal-grid" class="grid grid-cols-7 gap-1 flex-1"></div>
+        </div>`;
+      const render = () => {
+        const g = el.querySelector('#cal-grid');
+        g.innerHTML = Array.from({ length: 30 }, (_, i) => {
+          const d = i + 1;
+          const ev = events.find(x => x.day === d);
+          return `<div class="p-1.5 rounded-xl border ${d === 26 ? 'border-sky-400 bg-sky-500/20' : 'border-white/10 bg-white/5'} flex flex-col justify-between">
+            <span class="font-bold">${d}</span>
+            ${ev ? `<span class="text-[9px] bg-emerald-500/30 text-emerald-200 px-1 rounded truncate">${ev.text}</span>` : ''}
+          </div>`;
+        }).join('');
+      };
+      el.querySelector('#cal-add').onclick = () => {
+        const day = +el.querySelector('#cal-day').value, text = el.querySelector('#cal-txt').value.trim();
+        if (text) { events.push({ day, text }); localStorage.setItem('kratior_cal_events', JSON.stringify(events)); el.querySelector('#cal-txt').value = ''; render(); }
+      };
+      render();
+    }
+
+    // 14. ÚKOLOVNÍK (TO-DO)
+    function initTodo(el) {
+      let todos = JSON.parse(localStorage.getItem('kratior_todos')) || [{ text: 'Prozkoumat všechny aplikace KraTIOr', done: false }];
+      el.innerHTML = `
+        <div class="h-full flex flex-col p-4 bg-slate-950 text-xs">
+          <div class="flex gap-2 mb-3">
+            <input id="td-in" type="text" placeholder="Nový úkol..." class="flex-1 bg-white/10 border border-white/15 rounded-xl px-3 py-2 selectable-text">
+            <button id="td-add" class="px-4 py-2 rounded-xl bg-teal-500 text-slate-950 font-bold">Přidat</button>
+          </div>
+          <div id="td-list" class="flex-1 overflow-y-auto space-y-2"></div>
+        </div>`;
+      const render = () => {
+        localStorage.setItem('kratior_todos', JSON.stringify(todos));
+        el.querySelector('#td-list').innerHTML = todos.map((t, i) => `
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-white/5 border border-white/10">
+            <label class="flex items-center gap-2 cursor-pointer ${t.done ? 'line-through opacity-50' : ''}">
+              <input type="checkbox" ${t.done ? 'checked' : ''} data-i="${i}" class="accent-teal-400"> ${t.text}
+            </label>
+            <button data-del="${i}" class="text-rose-400">✕</button>
+          </div>
+        `).join('');
+        el.querySelectorAll('input[type="checkbox"]').forEach(c => c.onchange = () => { todos[c.dataset.i].done = c.checked; render(); });
+        el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { todos.splice(b.dataset.del, 1); render(); });
+      };
+      el.querySelector('#td-add').onclick = () => { const v = el.querySelector('#td-in').value.trim(); if (v) { todos.push({ text: v, done: false }); el.querySelector('#td-in').value = ''; render(); } };
+      render();
+    }
+
+    // 15. POČASÍ (Česká města)
+    function initWeather(el) {
+      const cities = {
+        Praha: { temp: 14, desc: 'Polojasno', wind: '12 km/h', hum: '58%', icon: '⛅' },
+        Brno: { temp: 16, desc: 'Slunečno', wind: '9 km/h', hum: '51%', icon: '☀️' },
+        Ostrava: { temp: 12, desc: 'Oblačno', wind: '18 km/h', hum: '67%', icon: '☁️' },
+        Plzeň: { temp: 13, desc: 'Přeháňky', wind: '15 km/h', hum: '74%', icon: '🌦️' }
+      };
+      el.innerHTML = `
+        <div class="h-full flex flex-col justify-between p-5 bg-gradient-to-br from-sky-900/70 to-slate-950">
+          <div class="flex gap-2" id="wt-tabs"></div>
+          <div id="wt-body" class="text-center my-auto"></div>
+          <div class="grid grid-cols-4 gap-2 text-center text-xs bg-white/5 p-3 rounded-2xl">
+            <div><div class="opacity-60">Po</div><div class="font-bold">15°C ☀️</div></div>
+            <div><div class="opacity-60">Út</div><div class="font-bold">13°C ⛅</div></div>
+            <div><div class="opacity-60">St</div><div class="font-bold">11°C 🌧️</div></div>
+            <div><div class="opacity-60">Čt</div><div class="font-bold">14°C ☀️</div></div>
+          </div>
+        </div>`;
+      const showCity = name => {
+        const d = cities[name];
+        el.querySelector('#wt-tabs').innerHTML = Object.keys(cities).map(c => `<button data-c="${c}" class="px-3 py-1.5 rounded-xl text-xs font-bold ${c === name ? 'bg-sky-500 text-slate-950' : 'bg-white/10'}">${c}</button>`).join('');
+        el.querySelectorAll('#wt-tabs button').forEach(b => b.onclick = () => showCity(b.dataset.c));
+        el.querySelector('#wt-body').innerHTML = `<div class="text-6xl mb-2">${d.icon}</div><div class="text-4xl font-black">${d.temp}°C</div><div class="text-sm text-sky-300 font-semibold">${name} • ${d.desc}</div><div class="text-xs opacity-75 mt-2">Vítr: ${d.wind} • Vlhkost: ${d.hum}</div>`;
+      };
+      showCity('Praha');
+    }
+
+    // 16. HODINY, STOPKY A ČASOVAČ
+    function initClockApp(el) {
+      let ms = 0, run = false, iv = null;
+      el.innerHTML = `
+        <div class="h-full flex flex-col items-center justify-center p-5 bg-slate-950 text-center">
+          <div class="text-xs uppercase tracking-widest text-sky-400 mb-2">Digitální Stopky KraTIOr</div>
+          <div id="sw-disp" class="text-5xl font-black font-mono-code mb-6">00:00.0</div>
+          <div class="flex gap-3">
+            <button id="sw-start" class="px-5 py-2.5 rounded-2xl bg-emerald-500 text-slate-950 font-bold">Start</button>
+            <button id="sw-rst" class="px-5 py-2.5 rounded-2xl bg-white/10 font-bold">Reset</button>
+          </div>
+        </div>`;
+      const disp = el.querySelector('#sw-disp');
+      el.querySelector('#sw-start').onclick = () => {
+        run = !run;
+        el.querySelector('#sw-start').textContent = run ? 'Pauza' : 'Start';
+        if (run) iv = setInterval(() => {
+          if (!document.getElementById('win-clock')) { clearInterval(iv); return; }
+          ms += 100;
+          const s = Math.floor(ms / 1000), m = Math.floor(s / 60);
+          disp.textContent = `${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}.${Math.floor((ms % 1000) / 100)}`;
+        }, 100);
+        else clearInterval(iv);
+      };
+      el.querySelector('#sw-rst').onclick = () => { run = false; clearInterval(iv); ms = 0; disp.textContent = '00:00.0'; el.querySelector('#sw-start').textContent = 'Start'; };
+    }
+
+    // 17. FOTOAPARÁT & PHOTO BOOTH
+    function initCamera(el) {
+      let filter = 'none';
+      el.innerHTML = `
+        <div class="h-full flex flex-col p-3 bg-slate-950 text-xs">
+          <div class="flex-1 rounded-2xl overflow-hidden bg-black relative flex items-center justify-center border border-white/10">
+            <canvas id="cam-c" class="w-full h-full"></canvas>
+          </div>
+          <div class="pt-3 flex items-center justify-between gap-2">
+            <select id="cam-flt" class="bg-slate-800 border border-white/15 rounded-xl px-2.5 py-1.5">
+              <option value="none">Normální</option>
+              <option value="hue-rotate(120deg)">Cyber Zelená</option>
+              <option value="invert(1)">Rentgen</option>
+              <option value="sepia(1)">Retro Sépie</option>
+            </select>
+            <button id="cam-snap" class="px-5 py-2 rounded-2xl bg-rose-500 hover:bg-rose-400 text-white font-bold">📸 Vyfotit do Galerie</button>
+          </div>
+        </div>`;
+      const c = el.querySelector('#cam-c'), ctx = c.getContext('2d');
+      el.querySelector('#cam-flt').onchange = e => { filter = e.target.value; c.style.filter = filter; };
+      let t = 0;
+      const iv = setInterval(() => {
+        if (!document.getElementById('win-camera')) { clearInterval(iv); return; }
+        t += 0.05;
+        c.width = c.clientWidth; c.height = c.clientHeight;
+        const g = ctx.createLinearGradient(0, 0, c.width, c.height);
+        g.addColorStop(0, '#0f172a'); g.addColorStop(1, '#1e1b4b');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.fillStyle = '#38bdf8'; ctx.beginPath();
+        ctx.arc(c.width / 2 + Math.sin(t) * 30, c.height / 2, 48, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 14px Inter'; ctx.textAlign = 'center';
+        ctx.fillText('KraTIOr Virtual Cam • Live Studio', c.width / 2, c.height - 20);
+      }, 60);
+      el.querySelector('#cam-snap').onclick = () => {
+        const name = 'Foto_' + (vfs.files.length + 1) + '.png';
+        vfs.files.push({ id: 'f' + Date.now(), name, folder: 'Obrázky', type: 'image', content: c.toDataURL(), date: new Date().toLocaleDateString('cs-CZ') });
+        saveVFS();
+        pushNotification('Fotoaparát', `Fotografie "${name}" uložena do Galerie.`);
+      };
+    }
+
+    // 18. GALERIE OBRÁZKŮ
+    function initGallery(el, initialFile = null) {
+      const imgs = vfs.files.filter(f => f.type === 'image');
+      let sel = initialFile || imgs[0];
+      el.innerHTML = `
+        <div class="h-full flex flex-col bg-slate-950 text-xs">
+          <div id="gal-main" class="flex-1 flex items-center justify-center p-4 bg-black/50 overflow-hidden"></div>
+          <div id="gal-strip" class="h-20 p-2 bg-black/40 border-t border-white/10 flex gap-2 overflow-x-auto"></div>
+        </div>`;
+      const render = () => {
+        const main = el.querySelector('#gal-main'), strip = el.querySelector('#gal-strip');
+        if (!sel) { main.innerHTML = '<span class="opacity-60">Žádné obrázky</span>'; return; }
+        if (sel.content.startsWith('gradient:')) {
+          main.innerHTML = `<div class="w-full h-full rounded-2xl flex items-end p-4 font-bold text-sm" style="background:${sel.content.replace('gradient:', '')}">${sel.name}</div>`;
+        } else {
+          main.innerHTML = `<img src="${sel.content}" class="max-h-full max-w-full rounded-xl shadow-xl"/>`;
+        }
+        strip.innerHTML = imgs.map((im, i) => `<button data-i="${i}" class="px-3 py-1 rounded-xl border shrink-0 ${sel.id === im.id ? 'border-sky-400 bg-sky-500/20' : 'border-white/10 bg-white/5'}">${im.name}</button>`).join('');
+        strip.querySelectorAll('button').forEach(b => b.onclick = () => { sel = imgs[b.dataset.i]; render(); });
+      };
+      render();
+    }
+
+    // 19. KÓDOVÝ EDITOR / HTML STUDIO
+    function initCodeEditor(el) {
+      el.innerHTML = `
+        <div class="h-full flex flex-col bg-slate-950 text-xs">
+          <div class="px-3 py-2 bg-black/40 border-b border-white/10 flex justify-between items-center">
+            <span class="font-bold text-sky-400">💻 KraTIOr Live HTML/CSS Studio</span>
+            <button id="ce-run" class="px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-bold">▶ Spustit náhled</button>
+          </div>
+          <div class="flex-1 grid grid-cols-1 sm:grid-cols-2">
+            <textarea id="ce-code" class="p-3 bg-[#070b14] text-sky-300 font-mono-code focus:outline-none resize-none selectable-text"><style>body{font-family:sans-serif;background:#0f172a;color:#38bdf8;text-align:center;padding:30px}</style>\n<h1>Ahoj z KraTIOr Studia!</h1>\n<p>Uprav kód vlevo a sleduj změny vpravo.</p></textarea>
+            <iframe id="ce-frame" class="w-full h-full bg-white border-l border-white/10"></iframe>
+          </div>
+        </div>`;
+      const run = () => { el.querySelector('#ce-frame').srcdoc = el.querySelector('#ce-code').value; };
+      el.querySelector('#ce-run').onclick = run;
+      el.querySelector('#ce-code').oninput = run;
+      run();
+    }
+
+    // 20. TABULKOVÝ PROCESOR KRA-TI-OR CALC
+    function initSpreadsheet(el) {
+      const cols = ['A', 'B', 'C', 'D', 'E'], rows = 10;
+      const data = { A1: 'Položka', B1: 'Cena', A2: 'Notebook', B2: '24000', A3: 'Myš', B3: '850', A4: 'Celkem', B4: '=SUM(B2:B3)' };
+      el.innerHTML = `
+        <div class="h-full flex flex-col bg-slate-950 text-xs">
+          <div class="px-3 py-2 bg-emerald-950/50 border-b border-white/10 flex justify-between">
+            <span class="font-bold text-emerald-400">📊 KraTIOr Calc (Podporuje =SUM(B2:B3))</span>
+            <button id="ss-recalc" class="px-2.5 py-1 rounded bg-emerald-500 text-slate-950 font-bold">Přepočítat</button>
+          </div>
+          <div class="flex-1 overflow-auto p-2"><table class="w-full border-collapse" id="ss-tbl"></table></div>
+        </div>`;
+      const evalCell = val => {
+        if (!val || !val.startsWith('=')) return val || '';
+        const m = val.match(/^=SUM\(([A-E])(\d+):([A-E])(\d+)\)$/i);
+        if (m) {
+          let sum = 0;
+          for (let r = +m[2]; r <= +m[4]; r++) sum += parseFloat(data[m[1].toUpperCase() + r]) || 0;
+          return sum;
+        }
+        return val;
+      };
+      const render = () => {
+        let html = `<tr><th class="border border-white/15 p-1 bg-white/10 w-10"></th>` + cols.map(c => `<th class="border border-white/15 p-1 bg-white/10">${c}</th>`).join('') + `</tr>`;
+        for (let r = 1; r <= rows; r++) {
+          html += `<tr><td class="border border-white/15 p-1 text-center bg-white/5 font-bold">${r}</td>` + cols.map(c => {
+            const k = c + r;
+            return `<td class="border border-white/15 p-0"><input data-k="${k}" value="${evalCell(data[k])}" class="w-full bg-transparent px-2 py-1 focus:bg-sky-500/20 focus:outline-none selectable-text"></td>`;
+          }).join('') + `</tr>`;
+        }
+        el.querySelector('#ss-tbl').innerHTML = html;
+        el.querySelectorAll('input').forEach(inp => {
+          inp.onfocus = () => inp.value = data[inp.dataset.k] || '';
+          inp.onblur = () => { data[inp.dataset.k] = inp.value; render(); };
+        });
+      };
+      el.querySelector('#ss-recalc').onclick = render;
+      render();
+    }
+
+    // 21. PREZENTACE / KRA-TI-OR SLIDES
+    function initSlides(el) {
+      let slides = [
+        { title: 'KraTIOr OS v3.0', sub: 'Moderní webový operační systém budoucnosti' },
+        { title: '30 Vestavěných Aplikací', sub: 'Hry, kancelář, tvorba grafiky i systémové nástroje' }
+      ];
+      let cur = 0;
+      el.innerHTML = `
+        <div class="h-full flex flex-col bg-slate-950 text-xs">
+          <div class="px-3 py-2 bg-amber-950/40 border-b border-white/10 flex justify-between items-center">
+            <span class="font-bold text-amber-400">📽️ KraTIOr Slides</span>
+            <div class="flex gap-1.5">
+              <button id="sl-prev" class="px-2.5 py-1 rounded bg-white/10">◀</button>
+              <span id="sl-num" class="px-2 py-1">1 / 2</span>
+              <button id="sl-next" class="px-2.5 py-1 rounded bg-white/10">▶</button>
+              <button id="sl-add" class="px-2.5 py-1 rounded bg-amber-500 text-slate-950 font-bold">+ Snímek</button>
+            </div>
+          </div>
+          <div class="flex-1 p-6 flex items-center justify-center">
+            <div class="w-full h-full rounded-2xl bg-gradient-to-br from-indigo-900 to-slate-900 border border-white/15 flex flex-col items-center justify-center p-6 text-center">
+              <input id="sl-t" class="bg-transparent text-2xl sm:text-3xl font-black text-center w-full mb-3 focus:outline-none selectable-text">
+              <input id="sl-s" class="bg-transparent text-sm text-sky-300 text-center w-full focus:outline-none selectable-text">
+            </div>
+          </div>
+        </div>`;
+      const render = () => {
+        el.querySelector('#sl-num').textContent = `${cur + 1} / ${slides.length}`;
+        el.querySelector('#sl-t').value = slides[cur].title;
+        el.querySelector('#sl-s').value = slides[cur].sub;
+      };
+      el.querySelector('#sl-t').oninput = e => slides[cur].title = e.target.value;
+      el.querySelector('#sl-s').oninput = e => slides[cur].sub = e.target.value;
+      el.querySelector('#sl-prev').onclick = () => { cur = (cur - 1 + slides.length) % slides.length; render(); };
+      el.querySelector('#sl-next').onclick = () => { cur = (cur + 1) % slides.length; render(); };
+      el.querySelector('#sl-add').onclick = () => { slides.push({ title: 'Nový snímek', sub: 'Klikněte pro úpravu textu' }); cur = slides.length - 1; render(); };
+      render();
+    }
+
+    // 22. PŘEVODNÍK JEDNOTEK A MĚN
+    function initConverter(el) {
+      el.innerHTML = `
+        <div class="h-full p-5 bg-slate-950 flex flex-col justify-center space-y-4 text-xs">
+          <div class="text-sm font-bold text-indigo-400">🔄 Rychlý převodník jednotek a měn</div>
+          <input id="cv-val" type="number" value="100" class="bg-white/10 border border-white/15 rounded-xl px-3 py-2 text-base font-bold">
+          <select id="cv-type" class="bg-slate-800 border border-white/15 rounded-xl px-3 py-2">
+            <option value="czk_eur">CZK → EUR (Kurz 25.2 Kč)</option>
+            <option value="km_mi">Kilometry → Míle</option>
+            <option value="c_f">Celsius (°C) → Fahrenheit (°F)</option>
+            <option value="kg_lb">Kilogramy → Libry (lbs)</option>
+          </select>
+          <div id="cv-res" class="p-4 rounded-2xl bg-indigo-500/20 border border-indigo-400/30 text-xl font-black text-center">3.97 EUR</div>
+        </div>`;
+      const calc = () => {
+        const v = parseFloat(el.querySelector('#cv-val').value) || 0;
+        const t = el.querySelector('#cv-type').value;
+        let out = '';
+        if (t === 'czk_eur') out = (v / 25.2).toFixed(2) + ' EUR';
+        else if (t === 'km_mi') out = (v * 0.621371).toFixed(2) + ' mi';
+        else if (t === 'c_f') out = ((v * 9 / 5) + 32).toFixed(1) + ' °F';
+        else out = (v * 2.20462).toFixed(2) + ' lbs';
+        el.querySelector('#cv-res').textContent = out;
+      };
+      el.querySelector('#cv-val').oninput = calc;
+      el.querySelector('#cv-type').onchange = calc;
+    }
+
+    // 23. GENERÁTOR HESEL A VIZUÁLNÍHO QR KÓDU
+    function initPassGen(el) {
+      el.innerHTML = `
+        <div class="h-full p-5 bg-slate-950 flex flex-col items-center justify-between text-xs">
+          <div class="w-full space-y-2">
+            <div class="font-bold text-teal-400">🔐 Generátor bezpečných hesel a QR matice</div>
+            <div class="flex gap-2">
+              <input id="pg-out" type="text" readonly class="flex-1 bg-white/10 rounded-xl px-3 py-2 font-mono-code font-bold text-sm">
+              <button id="pg-gen" class="px-3 py-2 rounded-xl bg-teal-500 text-slate-950 font-bold">Nové</button>
+              <button id="pg-cp" class="px-3 py-2 rounded-xl bg-white/10">📋</button>
+            </div>
+          </div>
+          <canvas id="pg-qr" width="140" height="140" class="rounded-xl bg-white p-2"></canvas>
+          <div class="opacity-60">Unikátní hash matice vygenerovaná lokálně v KraTIOr OS</div>
+        </div>`;
+      const gen = () => {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*';
+        const pass = Array.from({ length: 16 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+        el.querySelector('#pg-out').value = pass;
+        const c = el.querySelector('#pg-qr'), ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 140, 140);
+        ctx.fillStyle = '#0f172a';
+        for (let r = 0; r < 14; r++) for (let col = 0; col < 14; col++) {
+          if ((pass.charCodeAt((r + col) % pass.length) + r * 7 + col * 13) % 2 === 0) ctx.fillRect(col * 10, r * 10, 9, 9);
+        }
+      };
+      el.querySelector('#pg-gen').onclick = gen;
+      el.querySelector('#pg-cp').onclick = () => copyToOSClipboard(el.querySelector('#pg-out').value);
+      gen();
+    }
+
+    // 24. KRA-TI-OR MAPY (Interaktivní vektorová mapa ČR)
+    function initMaps(el) {
+      const pins = [
+        { name: 'Praha (Hlavní město)', x: 38, y: 42 },
+        { name: 'Brno (Jihomoravský kraj)', x: 68, y: 66 },
+        { name: 'Ostrava (Moravskoslezský)', x: 86, y: 46 },
+        { name: 'Plzeň (Západní Čechy)', x: 24, y: 48 }
+      ];
+      let zoom = 1;
+      el.innerHTML = `
+        <div class="h-full flex flex-col bg-slate-950 text-xs">
+          <div class="px-3 py-2 bg-sky-950/60 border-b border-white/10 flex justify-between items-center">
+            <span id="mp-loc" class="font-bold text-sky-400">🗺️ KraTIOr Mapy • Česká republika</span>
+            <div class="flex gap-1.5">
+              <button id="mp-zin" class="px-2.5 py-1 rounded bg-white/10 font-bold">+</button>
+              <button id="mp-zout" class="px-2.5 py-1 rounded bg-white/10 font-bold">−</button>
+            </div>
+          </div>
+          <div class="flex-1 overflow-hidden relative flex items-center justify-center bg-[#061826]">
+            <div id="mp-stage" class="relative w-full h-full transition-transform duration-200">
+              <svg viewBox="0 0 100 100" class="w-full h-full opacity-40">
+                <polygon points="10,45 25,22 52,20 75,30 92,42 84,65 65,75 40,70 18,62" fill="#0284C7" stroke="#38BDF8" stroke-width="1"/>
+              </svg>
+              ${pins.map(p => `<button data-n="${p.name}" style="left:${p.x}%;top:${p.y}%" class="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group">
+                <span class="text-lg group-hover:scale-125 transition">📍</span>
+                <span class="px-1.5 py-0.5 rounded bg-black/75 text-[10px] font-bold whitespace-nowrap">${p.name.split(' ')[0]}</span>
+              </button>`).join('')}
+            </div>
+          </div>
+        </div>`;
+      const st = el.querySelector('#mp-stage');
+      el.querySelector('#mp-zin').onclick = () => { zoom = Math.min(2.2, zoom + 0.25); st.style.transform = `scale(${zoom})`; };
+      el.querySelector('#mp-zout').onclick = () => { zoom = Math.max(0.8, zoom - 0.25); st.style.transform = `scale(${zoom})`; };
+      el.querySelectorAll('[data-n]').forEach(b => b.onclick = () => el.querySelector('#mp-loc').textContent = `📍 Vybráno: ${b.dataset.n}`);
+    }
+
+    // 25. HAD (SNAKE)
+    function initSnake(el) {
+      el.innerHTML = `
+        <div class="h-full flex flex-col bg-slate-950 p-3 text-xs">
+          <div class="flex justify-between mb-2 font-bold"><span>🐍 Had (Šipky / WASD)</span><span class="text-emerald-400">Skóre: <b id="sn-sc">0</b></span></div>
+          <canvas id="sn-c" width="360" height="360" class="mx-auto bg-black/60 rounded-xl border border-white/15"></canvas>
+        </div>`;
+      const c = el.querySelector('#sn-c'), ctx = c.getContext('2d');
+      let snake = [{ x: 9, y: 9 }], dir = { x: 1, y: 0 }, food = { x: 14, y: 9 }, sc = 0;
+      const kh = e => {
+        if (!document.getElementById('win-snake')) return;
+        if ((e.key === 'ArrowUp' || e.key === 'w') && dir.y === 0) dir = { x: 0, y: -1 };
+        if ((e.key === 'ArrowDown' || e.key === 's') && dir.y === 0) dir = { x: 0, y: 1 };
+        if ((e.key === 'ArrowLeft' || e.key === 'a') && dir.x === 0) dir = { x: -1, y: 0 };
+        if ((e.key === 'ArrowRight' || e.key === 'd') && dir.x === 0) dir = { x: 1, y: 0 };
+      };
+      window.addEventListener('keydown', kh);
+      const iv = setInterval(() => {
+        if (!document.getElementById('win-snake')) { clearInterval(iv); window.removeEventListener('keydown', kh); return; }
+        const head = { x: (snake[0].x + dir.x + 18) % 18, y: (snake[0].y + dir.y + 18) % 18 };
+        if (snake.some(s => s.x === head.x && s.y === head.y)) { snake = [{ x: 9, y: 9 }]; sc = 0; }
+        else {
+          snake.unshift(head);
+          if (head.x === food.x && head.y === food.y) { sc++; food = { x: Math.floor(Math.random() * 18), y: Math.floor(Math.random() * 18) }; }
+          else snake.pop();
+        }
+        el.querySelector('#sn-sc').textContent = sc;
+        ctx.clearRect(0, 0, 360, 360);
+        ctx.fillStyle = '#ef4444'; ctx.fillRect(food.x * 20 + 2, food.y * 20 + 2, 16, 16);
+        ctx.fillStyle = '#4ade80'; snake.forEach(s => ctx.fillRect(s.x * 20 + 1, s.y * 20 + 1, 18, 18));
+      }, 130);
+    }
+
+    // 26. TETRIS / KRA-TI-OR BLOCKS
+    function initTetris(el) {
+      el.innerHTML = `
+        <div class="h-full flex flex-col items-center justify-center bg-slate-950 p-3 text-xs">
+          <div class="flex justify-between w-64 mb-2 font-bold"><span>🧱 Tetris (Šipky)</span><span class="text-purple-400">Body: <b id="tt-sc">0</b></span></div>
+          <canvas id="tt-c" width="220" height="396" class="bg-black/70 rounded-xl border border-white/15"></canvas>
+        </div>`;
+      const c = el.querySelector('#tt-c'), ctx = c.getContext('2d');
+      const cols = 10, rows = 18, sz = 22;
+      let board = Array.from({ length: rows }, () => Array(cols).fill(0)), sc = 0;
+      const shapes = [[[1, 1, 1, 1]], [[1, 1], [1, 1]], [[0, 1, 0], [1, 1, 1]], [[1, 0, 0], [1, 1, 1]]];
+      let cur = { m: shapes[0], x: 3, y: 0 };
+      const collide = (m, ox, oy) => m.some((r, y) => r.some((v, x) => v && (board[y + oy]?.[x + ox] !== 0)));
+      const kh = e => {
+        if (!document.getElementById('win-tetris')) return;
+        if (e.key === 'ArrowLeft' && !collide(cur.m, cur.x - 1, cur.y)) cur.x--;
+        if (e.key === 'ArrowRight' && !collide(cur.m, cur.x + 1, cur.y)) cur.x++;
+        if (e.key === 'ArrowDown' && !collide(cur.m, cur.x, cur.y + 1)) cur.y++;
+        if (e.key === 'ArrowUp') {
+          const rot = cur.m[0].map((_, i) => cur.m.map(r => r[i]).reverse());
+          if (!collide(rot, cur.x, cur.y)) cur.m = rot;
+        }
+      };
+      window.addEventListener('keydown', kh);
+      const iv = setInterval(() => {
+        if (!document.getElementById('win-tetris')) { clearInterval(iv); window.removeEventListener('keydown', kh); return; }
+        if (!collide(cur.m, cur.x, cur.y + 1)) cur.y++;
+        else {
+          cur.m.forEach((r, y) => r.forEach((v, x) => { if (v) board[y + cur.y][x + cur.x] = 1; }));
+          board = board.filter(r => { if (r.every(v => v)) { sc += 100; return false; } return true; });
+          while (board.length < rows) board.unshift(Array(cols).fill(0));
+          cur = { m: shapes[Math.floor(Math.random() * shapes.length)], x: 3, y: 0 };
+          if (collide(cur.m, cur.x, cur.y)) { board = Array.from({ length: rows }, () => Array(cols).fill(0)); sc = 0; }
+        }
+        el.querySelector('#tt-sc').textContent = sc;
+        ctx.clearRect(0, 0, c.width, c.height);
+        ctx.fillStyle = '#38bdf8'; board.forEach((r, y) => r.forEach((v, x) => { if (v) ctx.fillRect(x * sz + 1, y * sz + 1, sz - 2, sz - 2); }));
+        ctx.fillStyle = '#a855f7'; cur.m.forEach((r, y) => r.forEach((v, x) => { if (v) ctx.fillRect((x + cur.x) * sz + 1, (y + cur.y) * sz + 1, sz - 2, sz - 2); }));
+      }, 360);
+    }
+
+    // 27. HLEDÁNÍ MIN (MINESWEEPER)
+    function initMinesweeper(el) {
+      const sz = 8, minesCount = 10;
+      let cells = [];
+      const setup = () => {
+        cells = Array.from({ length: sz * sz }, (_, i) => ({ i, mine: false, open: false, flag: false, count: 0 }));
+        let placed = 0;
+        while (placed < minesCount) { const r = Math.floor(Math.random() * cells.length); if (!cells[r].mine) { cells[r].mine = true; placed++; } }
+        cells.forEach(c => {
+          const x = c.i % sz, y = Math.floor(c.i / sz);
+          for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+            const nx = x + dx, ny = y + dy;
+            if (nx >= 0 && nx < sz && ny >= 0 && ny < sz && cells[ny * sz + nx].mine) c.count++;
+          }
+        });
+        render();
+      };
+      el.innerHTML = `<div class="h-full flex flex-col items-center justify-center bg-slate-950 p-3 text-xs"><div class="flex justify-between w-64 mb-2 font-bold"><span>💣 Hledání min (Pravý klik = Vlajka)</span><button id="ms-rst" class="px-2 py-0.5 rounded bg-sky-500 text-slate-950">Nová</button></div><div id="ms-g" class="grid grid-cols-8 gap-1"></div></div>`;
+      const render = () => {
+        const g = el.querySelector('#ms-g');
+        g.innerHTML = cells.map(c => `<button data-i="${c.i}" class="w-8 h-8 rounded font-extrabold flex items-center justify-center ${c.open ? (c.mine ? 'bg-rose-600' : 'bg-slate-800') : 'bg-white/15 hover:bg-white/25'}">${c.open ? (c.mine ? '💣' : (c.count || '')) : (c.flag ? '🚩' : '')}</button>`).join('');
+        g.querySelectorAll('button').forEach(b => {
+          const c = cells[b.dataset.i];
+          b.onclick = () => { if (c.flag) return; c.open = true; if (c.mine) cells.forEach(x => x.open = true); render(); };
+          b.oncontextmenu = e => { e.preventDefault(); if (!c.open) c.flag = !c.flag; render(); };
+        });
+      };
+      el.querySelector('#ms-rst').onclick = setup;
+      setup();
+    }
+
+    // 28. HRA 2048
+    function init2048(el) {
+      let grid = Array(16).fill(0);
+      const addTile = () => { const empty = grid.map((v, i) => v === 0 ? i : -1).filter(i => i !== -1); if (empty.length) grid[empty[Math.floor(Math.random() * empty.length)]] = Math.random() < 0.9 ? 2 : 4; };
+      addTile(); addTile();
+      el.innerHTML = `<div class="h-full flex flex-col items-center justify-center bg-slate-950 p-4 text-xs"><div class="mb-3 font-bold text-amber-400">🔢 2048 • Použijte šipky na klávesnici</div><div id="g2-grid" class="grid grid-cols-4 gap-2 bg-white/10 p-2.5 rounded-2xl"></div></div>`;
+      const render = () => {
+        el.querySelector('#g2-grid').innerHTML = grid.map(v => `<div class="w-16 h-16 rounded-xl flex items-center justify-center font-black text-lg ${v ? 'bg-amber-500 text-slate-950' : 'bg-white/5'}">${v || ''}</div>`).join('');
+      };
+      const slide = row => {
+        let arr = row.filter(v => v);
+        for (let i = 0; i < arr.length - 1; i++) if (arr[i] === arr[i + 1]) { arr[i] *= 2; arr[i + 1] = 0; }
+        arr = arr.filter(v => v);
+        while (arr.length < 4) arr.push(0);
+        return arr;
+      };
+      const kh = e => {
+        if (!document.getElementById('win-game2048')) return;
+        let moved = false;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          for (let r = 0; r < 4; r++) {
+            let row = grid.slice(r * 4, r * 4 + 4);
+            if (e.key === 'ArrowRight') row.reverse();
+            let s = slide(row);
+            if (e.key === 'ArrowRight') s.reverse();
+            if (s.join() !== grid.slice(r * 4, r * 4 + 4).join()) moved = true;
+            for (let c = 0; c < 4; c++) grid[r * 4 + c] = s[c];
+          }
+        } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+          for (let c = 0; c < 4; c++) {
+            let col = [grid[c], grid[c + 4], grid[c + 8], grid[c + 12]];
+            if (e.key === 'ArrowDown') col.reverse();
+            let s = slide(col);
+            if (e.key === 'ArrowDown') s.reverse();
+            if (s.join() !== [grid[c], grid[c + 4], grid[c + 8], grid[c + 12]].join()) moved = true;
+            for (let r = 0; r < 4; r++) grid[r * 4 + c] = s[r];
+          }
+        }
+        if (moved) { addTile(); render(); }
+      };
+      window.addEventListener('keydown', kh);
+      render();
+    }
+
+    // 29. PIŠKVORKY PROTI AI (TIC-TAC-TOE)
+    function initTicTacToe(el) {
+      let b = Array(9).fill(''), status = 'Tvůj tah (X)';
+      const wins = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+      const checkWin = p => wins.some(w => w.every(i => b[i] === p));
+      el.innerHTML = `<div class="h-full flex flex-col items-center justify-center bg-slate-950 p-4 text-xs"><div id="ttt-st" class="text-sm font-bold text-sky-400 mb-3">${status}</div><div id="ttt-g" class="grid grid-cols-3 gap-2 mb-3"></div><button id="ttt-rst" class="px-4 py-1.5 rounded-xl bg-white/10 font-bold">Nová hra</button></div>`;
+      const render = () => {
+        el.querySelector('#ttt-st').textContent = status;
+        el.querySelector('#ttt-g').innerHTML = b.map((v, i) => `<button data-i="${i}" class="w-20 h-20 rounded-2xl bg-white/10 hover:bg-white/20 text-3xl font-black ${v === 'X' ? 'text-sky-400' : 'text-rose-400'}">${v}</button>`).join('');
+        el.querySelectorAll('#ttt-g button').forEach(btn => btn.onclick = () => {
+          const i = +btn.dataset.i;
+          if (b[i] || checkWin('X') || checkWin('O')) return;
+          b[i] = 'X';
+          if (checkWin('X')) { status = '🎉 Vyhrál jsi!'; render(); return; }
+          const empty = b.map((v, idx) => v === '' ? idx : -1).filter(idx => idx !== -1);
+          if (empty.length) {
+            b[empty[Math.floor(Math.random() * empty.length)]] = 'O';
+            if (checkWin('O')) status = '🤖 Vyhrála KraTIOr AI!';
+          } else status = '🤝 Remíza!';
+          render();
+        });
+      };
+      el.querySelector('#ttt-rst').onclick = () => { b = Array(9).fill(''); status = 'Tvůj tah (X)'; render(); };
+      render();
+    }
+
+    // 30. KOŠ (RECYCLE BIN)
+    function initTrash(el) {
+      el.innerHTML = `
+        <div class="h-full flex flex-col bg-slate-950 p-4 text-xs">
+          <div class="flex justify-between items-center pb-2 mb-3 border-b border-white/10">
+            <span class="font-bold text-slate-300">🗑️ Koš KraTIOr OS (${vfs.trash.length} položek)</span>
+            <button id="tr-empty" class="px-3 py-1 rounded-lg bg-rose-500/25 text-rose-300 font-bold">Vysypat koš</button>
+          </div>
+          <div id="tr-list" class="flex-1 overflow-y-auto space-y-2"></div>
+        </div>`;
+      const render = () => {
+        el.querySelector('#tr-list').innerHTML = vfs.trash.map((f, i) => `
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-white/5 border border-white/10">
+            <span>📄 ${f.name} <span class="opacity-50">(ze složky ${f.folder})</span></span>
+            <button data-i="${i}" class="px-2.5 py-1 rounded-lg bg-emerald-500/25 text-emerald-300 font-bold">Obnovit</button>
+          </div>
+        `).join('') || `<div class="text-center opacity-50 py-10">Koš je prázdný</div>`;
+        el.querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
+          const [restored] = vfs.trash.splice(b.dataset.i, 1);
+          vfs.files.push(restored);
+          saveVFS(); render();
+          showToast(`Soubor "${restored.name}" byl obnoven`);
+        });
+      };
+      el.querySelector('#tr-empty').onclick = () => { vfs.trash = []; saveVFS(); render(); showToast('Koš byl vysypán'); };
+      render();
+    }
+
+    /* ==========================================================================
+       11. START OPERAČNÍHO SYSTÉMU KRA-TI-OR
+       ========================================================================== */
+    window.onload = function () {
+      document.getElementById('desktop-quick-note').value = localStorage.getItem('kratior_quick_note') || '';
+      renderDesktopIcons();
+      renderStartApps();
+      renderNotifications();
+      renderClipboard();
+      renderTaskbar();
+      startBootSequence();
+    };
+  </script>
+</body>
+</html>
